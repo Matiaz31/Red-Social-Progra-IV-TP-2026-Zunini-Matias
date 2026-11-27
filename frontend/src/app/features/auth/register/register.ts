@@ -1,5 +1,5 @@
 import { Component, inject, ChangeDetectorRef } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import {
   AbstractControl,
   FormBuilder,
@@ -20,7 +20,7 @@ export class Register {
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly fb = inject(FormBuilder);
   private readonly authService = inject(AuthService);
-
+  private readonly router = inject(Router);
   isSubmitting = false;
   errorMessage = '';
   successMessage = '';
@@ -134,19 +134,16 @@ export class Register {
       this.selectedProfileImage ?? undefined
     ).subscribe({
       next: (response) => {
-        this.successMessage =
-          response.message || 'Registro exitoso.';
+      this.authService.saveSession(response);
 
-        this.form.reset();
-        this.selectedProfileImage = null;
+      this.successMessage =
+        response.message || 'Registro exitoso.';
 
-        if (this.profileImageInput) {
-          this.profileImageInput.value = '';
-        }
+      this.isSubmitting = false;
+      this.cdr.markForCheck();
 
-        this.isSubmitting = false;
-        this.cdr.markForCheck()
-      },
+      this.router.navigate(['/publications']);
+    },
 
       error: (error: HttpErrorResponse) => {
         this.errorMessage = Array.isArray(error.error?.message)

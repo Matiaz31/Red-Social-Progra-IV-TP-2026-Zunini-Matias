@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { Observable } from 'rxjs';
@@ -38,6 +38,8 @@ export interface AuthResponse {
 export class AuthService {
 
   private readonly apiUrl = environment.apiUrl;
+  readonly showRefreshModal = signal(false);
+  private sessionTimer?: ReturnType<typeof setTimeout>;
 
   constructor(
     private http: HttpClient,
@@ -81,12 +83,71 @@ export class AuthService {
     if (response.user) {
       localStorage.setItem('currentUser', JSON.stringify(response.user));
     }
+
+    if (response.accessToken || response.user) {
+      this.startSessionTimer();
+    }
   }
+
+  private startSessionTimer(): void {
+    if (this.sessionTimer) {
+      clearTimeout(this.sessionTimer);
+    }
+
+    this.sessionTimer = setTimeout(() => {
+      this.showRefreshModal.set(true);
+    }, 10 * 60 * 1000);
+  }
+
+  renewSession(): void {
+    this.refresh().subscribe({
+      next: (response) => {
+        this.showRefreshModal.set(false);
+        this.saveSession(response);
+      },
+      error: () => {
+        this.logout();
+      },
+    });
+  }
+
+  dismissRefreshModal(): void {
+    this.showRefreshModal.set(false);
+  }
+
 
   getCurrentUser(): AuthUser | null {
     const user = localStorage.getItem('currentUser');
 
     return user ? JSON.parse(user) as AuthUser : null;
+  }
+
+  authorize(): Observable<{ valid: boolean; user: AuthUser }> {
+    const token = localStorage.getItem('accessToken');
+
+    return this.http.post<{ valid: boolean; user: AuthUser }>(
+      `${this.apiUrl}/autorizar`,
+      {},
+      {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      }
+    );
+  }
+
+  refresh(): Observable<AuthResponse> {
+    const token = localStorage.getItem('accessToken');
+
+    return this.http.post<AuthResponse>(
+      `${this.apiUrl}/refrescar`,
+      {},
+      {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      }
+    );
   }
 
   logout(): void {

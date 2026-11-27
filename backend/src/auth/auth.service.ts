@@ -38,6 +38,7 @@ export class AuthService {
     const payload = {
       sub: user._id.toString(),
       email: user.email,
+      username: user.username,
       role: user.role,
     };
 
@@ -58,6 +59,54 @@ export class AuthService {
         role: user.role,
       },
     };
+  }
+
+  async authorize(token: string) {
+    try {
+      const payload = await this.jwtService.verifyAsync(token);
+
+      const user = await this.usersService.findById(payload.sub);
+
+      if (!user) {
+        throw new UnauthorizedException('Usuario no encontrado');
+      }
+
+      return {
+        valid: true,
+        user: {
+          id: user._id,
+          firstName: user.firstName,
+          lastName: user.lastName,
+          email: user.email,
+          username: user.username,
+          role: user.role,
+        },
+      };
+    } catch {
+      throw new UnauthorizedException('Token inválido o expirado');
+    }
+  }
+
+  async refresh(token: string) {
+    try {
+      const payload = await this.jwtService.verifyAsync(token);
+
+      const newPayload = {
+        sub: payload.sub,
+        email: payload.email,
+        username: payload.username,
+        role: payload.role,
+      };
+
+      const accessToken = await this.jwtService.signAsync(newPayload);
+
+      return {
+        message: 'Token renovado correctamente',
+        accessToken,
+      };
+    } catch {
+      throw new UnauthorizedException('Token inválido o expirado');
+    }
   }
 
   async register(userData: RegisterDto, file?: UploadedFile) {
@@ -98,8 +147,19 @@ export class AuthService {
       role: 'usuario',
     });
 
+    
+    const payload = {
+      sub: user._id.toString(),
+      email: user.email,
+      username: user.username,
+      role: user.role,
+    };
+
+    const accessToken = await this.jwtService.signAsync(payload);
+
     return {
       message: 'Usuario registrado correctamente',
+      accessToken,
       user: {
         id: user._id,
         firstName: user.firstName,
