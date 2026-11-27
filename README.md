@@ -45,6 +45,19 @@ El proyecto está desarrollado utilizando una arquitectura frontend y backend, c
 - Carga y almacenamiento de imágenes mediante Cloudinary.
 - Interfaz de publicaciones y comentarios con diseño uniforme y adaptable.
 
+### Sprint 3
+- Gestión de comentarios: consulta paginada y ordenada por fecha de creación.
+- Creación de comentarios asociados a publicaciones.
+- Edición de comentarios propios, identificando aquellos que fueron modificados.
+- Autenticación mediante JWT con vencimiento de 15 minutos.
+- Validación de sesiones al iniciar la aplicación.
+- Almacenamiento del token de autenticación en el navegador.
+- Renovación de tokens para extender la sesión del usuario.
+- Aviso de sesión próxima a vencer mediante una ventana modal.
+- Cierre de sesión y redirección al inicio de sesión ante tokens inválidos o vencidos.
+- Protección de las solicitudes al backend mediante interceptores HTTP.
+- Control de permisos para impedir que un usuario edite comentarios de otros.
+
 ## Estructura del proyecto
 
 ```text
