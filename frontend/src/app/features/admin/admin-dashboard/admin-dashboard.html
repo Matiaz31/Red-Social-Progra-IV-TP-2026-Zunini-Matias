@@ -1,0 +1,46 @@
+<main class="admin-dashboard">
+  <header class="dashboard-header">
+    <div>
+      <span class="eyebrow">ADMINISTRACIÓN</span>
+      <h1>Panel de administración</h1>
+      <p>Gestioná la plataforma desde un solo lugar.</p>
+    </div>
+    <a class="back-link" routerLink="/publications">Volver al sitio</a>
+  </header>
+
+  <section class="dashboard-section" aria-labelledby="sections-title">
+    <div class="section-heading">
+      <h2 id="sections-title">Secciones</h2>
+      <p>Seleccioná el área que querés administrar.</p>
+    </div>
+
+    <div class="dashboard-grid">
+      <a class="dashboard-card active-card" routerLink="/admin/users">
+        <span class="card-icon" aria-hidden="true">♙</span>
+        <span class="card-content">
+          <strong>Gestión de usuarios</strong>
+          <span>Crear y consultar las cuentas registradas en la plataforma.</span>
+        </span>
+        <span class="card-action">Ingresar <span aria-hidden="true">→</span></span>
+      </a>
+
+      <article class="dashboard-card pending-card">
+        <span class="card-icon" aria-hidden="true">▤</span>
+        <span class="card-content">
+          <strong>Gestión de publicaciones</strong>
+          <span>Administración de las publicaciones de la comunidad.</span>
+        </span>
+        <span class="coming-soon">Próximamente</span>
+      </article>
+
+      <article class="dashboard-card pending-card">
+        <span class="card-icon" aria-hidden="true">▥</span>
+        <span class="card-content">
+          <strong>Estadísticas</strong>
+          <span>Indicadores y estadísticas generales de la plataforma.</span>
+        </span>
+        <span class="coming-soon">Próximamente</span>
+      </article>
+    </div>
+  </section>
+</main>

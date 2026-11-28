@@ -4,6 +4,7 @@ import { Register } from './features/auth/register/register';
 import { Publications } from './features/publications/publications';
 import { Profile } from './features/profiles/profile';
 import { Users } from './features/admin/users/users';
+import { AdminDashboard } from './features/admin/admin-dashboard/admin-dashboard';
 
 export const routes: Routes = [
   {
@@ -23,13 +24,17 @@ export const routes: Routes = [
     component: Profile,
   },
   {
-    path: '',
-    redirectTo: 'login',
-    pathMatch: 'full',
+    path: 'admin',
+    component: AdminDashboard,
   },
   {
     path: 'admin/users',
     component: Users,
+  },
+  {
+    path: '',
+    redirectTo: 'login',
+    pathMatch: 'full',
   },
   {
     path: '**',
