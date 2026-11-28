@@ -3,6 +3,8 @@ import { Login } from './features/auth/login/login';
 import { Register } from './features/auth/register/register';
 import { Publications } from './features/publications/publications';
 import { Profile } from './features/profiles/profile';
+import { Users } from './features/admin/users/users';
+
 export const routes: Routes = [
   {
     path: 'login',
@@ -24,6 +26,10 @@ export const routes: Routes = [
     path: '',
     redirectTo: 'login',
     pathMatch: 'full',
+  },
+  {
+    path: 'admin/users',
+    component: Users,
   },
   {
     path: '**',

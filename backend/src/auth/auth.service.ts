@@ -25,6 +25,11 @@ export class AuthService {
     if (!user) {
       throw new UnauthorizedException('Credenciales incorrectas');
     }
+    if (!user.isActive) {
+      throw new UnauthorizedException(
+        'La cuenta está desactivada',
+      );
+    }
 
     const isPasswordValid = await bcrypt.compare(
       password,
@@ -67,8 +72,10 @@ export class AuthService {
 
       const user = await this.usersService.findById(payload.sub);
 
-      if (!user) {
-        throw new UnauthorizedException('Usuario no encontrado');
+      if (!user || !user.isActive) {
+        throw new UnauthorizedException(
+          'Usuario inexistente o cuenta desactivada',
+        );
       }
 
       return {

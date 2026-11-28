@@ -31,7 +31,11 @@ export class App implements OnInit {
             user: response.user,
           });
 
-          this.router.navigate(['/publications']);
+          const currentUrl = this.router.url;
+
+          if (currentUrl === '/' || currentUrl === '/login') {
+            this.router.navigate(['/publications']);
+          }
         } else {
           this.authService.logout();
         }
