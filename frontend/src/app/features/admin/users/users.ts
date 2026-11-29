@@ -15,7 +15,7 @@ interface AdminUser {
 
 @Component({
   selector: 'app-users',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './users.html',
   styleUrl: './users.scss',
 })
