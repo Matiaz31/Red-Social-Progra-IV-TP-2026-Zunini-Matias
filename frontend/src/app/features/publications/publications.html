@@ -22,6 +22,12 @@
           <span class="side-icon">◎</span>
           <span class="side-label">Mi perfil</span>
         </a>
+        @if (currentUser?.role === 'administrador') {
+          <a class="side-link" routerLink="/admin">
+            <span class="side-icon">⚙</span>
+            <span class="side-label">Administración</span>
+          </a>
+        }
       </nav>
 
       <div class="sidebar-footer">

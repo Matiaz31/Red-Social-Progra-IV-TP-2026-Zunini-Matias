@@ -5,9 +5,23 @@
       <p>Administrá las cuentas registradas en la plataforma.</p>
     </div>
 
-    <button type="button" class="secondary-button" (click)="loadUsers()">
-      Actualizar
-    </button>
+    <div class="header-actions">
+      <button
+        type="button"
+        class="secondary-button"
+        routerLink="/admin"
+      >
+        Volver al panel
+      </button>
+
+      <button
+        type="button"
+        class="secondary-button"
+        (click)="loadUsers()"
+      >
+        Actualizar
+      </button>
+    </div>
   </header>
 
   <section class="user-form-card">
