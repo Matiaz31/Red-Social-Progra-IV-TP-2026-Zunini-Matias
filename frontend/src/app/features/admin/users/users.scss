@@ -29,6 +29,16 @@
   }
 }
 
+.header-actions,
+.form-actions,
+.modal-actions,
+.row-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
 .user-form-card,
 .users-list-section {
   padding: 26px;
@@ -116,7 +126,6 @@
 }
 
 .form-actions {
-  display: flex;
   justify-content: flex-end;
   margin-top: 22px;
 }
@@ -139,11 +148,6 @@
   &:hover:not(:disabled) {
     background: #8979bd;
   }
-
-  &:disabled {
-    cursor: not-allowed;
-    opacity: 0.5;
-  }
 }
 
 .secondary-button {
@@ -151,13 +155,18 @@
   background: #252c38;
   border: 1px solid #353c49;
 
-  &:hover {
+  &:hover:not(:disabled) {
     background: #303949;
   }
 }
 
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
 .form-message {
-  margin: 18px 0 0;
+  margin: 0 0 18px;
   padding: 12px 14px;
   border-radius: 8px;
   font-size: 13px;
@@ -246,6 +255,76 @@ table {
   text-align: center;
 }
 
+.table-button,
+.modal-confirm-button {
+  padding: 8px 11px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 150ms ease, background 150ms ease;
+
+  &:hover {
+    opacity: 0.85;
+  }
+}
+
+.edit-button {
+  color: #d8ccff;
+  background: rgb(137 121 189 / 18%);
+  border-color: rgb(137 121 189 / 30%);
+}
+
+.deactivate-button {
+  color: #ffb4b4;
+  background: rgb(190 65 65 / 16%);
+  border-color: rgb(190 65 65 / 30%);
+}
+
+.activate-button {
+  color: #a5e4bb;
+  background: rgb(65 160 100 / 16%);
+  border-color: rgb(65 160 100 / 30%);
+}
+
+.modal-backdrop {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgb(0 0 0 / 65%);
+}
+
+.confirmation-modal {
+  width: min(440px, 100%);
+  padding: 26px;
+  color: #e4e7ec;
+  background: #171c26;
+  border: 1px solid #353c49;
+  border-radius: 14px;
+  box-shadow: 0 20px 60px rgb(0 0 0 / 35%);
+
+  h2 {
+    margin: 0 0 12px;
+    font-size: 20px;
+  }
+
+  p {
+    margin: 0;
+    color: #aeb5c2;
+    line-height: 1.6;
+  }
+}
+
+.modal-actions {
+  justify-content: flex-end;
+  margin-top: 24px;
+}
+
 @media (max-width: 700px) {
   .users-container {
     padding: 24px 14px;
@@ -275,14 +354,7 @@ table {
 
   .form-actions {
     button {
-      width: 100%;
+      flex: 1;
     }
   }
-}
-
-.header-actions {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
 }
