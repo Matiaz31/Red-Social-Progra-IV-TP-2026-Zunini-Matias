@@ -29,6 +29,7 @@ export class Users implements OnInit {
   errorMessage = '';
   successMessage = '';
   editingUserId: string | null = null;
+  editingUserName = '';
   pendingStatusChange: { user: AdminUser; activate: boolean } | null = null;
 
   private fb = new FormBuilder();
@@ -131,6 +132,7 @@ export class Users implements OnInit {
 
   editUser(user: AdminUser): void {
     this.editingUserId = user._id;
+    this.editingUserName = `${user.firstName} ${user.lastName}`.trim();
     this.errorMessage = '';
     this.successMessage = '';
 
@@ -156,6 +158,7 @@ export class Users implements OnInit {
 
   cancelEdit(): void {
     this.editingUserId = null;
+    this.editingUserName = '';
     this.resetForm();
     this.errorMessage = '';
     this.successMessage = '';
@@ -205,6 +208,7 @@ export class Users implements OnInit {
   private finishForm(): void {
     this.isSubmitting = false;
     this.editingUserId = null;
+    this.editingUserName = '';
     this.resetForm();
     this.cdr.detectChanges();
     this.loadUsers();
