@@ -33,11 +33,15 @@
       <div>
         <span class="section-eyebrow">ADMINISTRACIÓN</span>
         <h2>{{ editingUserId ? 'Editar usuario' : 'Crear usuario' }}</h2>
-        <p>
-          {{ editingUserId
-            ? 'Modificá los datos de la cuenta seleccionada.'
-            : 'Completá los datos para registrar una nueva cuenta.' }}
-        </p>
+        @if (editingUserId) {
+          <p class="edit-mode-notice">
+            <strong>Modo edición:</strong> Estás modificando la cuenta de
+            <strong>{{ editingUserName }}</strong>. Guardá los cambios o cancelá
+            para salir de este modo.
+          </p>
+        } @else {
+          <p>Completá los datos para registrar una nueva cuenta.</p>
+        }
       </div>
     </div>
 
