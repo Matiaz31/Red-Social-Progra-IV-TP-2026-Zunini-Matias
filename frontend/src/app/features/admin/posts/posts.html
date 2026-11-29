@@ -1,0 +1,151 @@
+
+<main class="admin-posts">
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">ADMINISTRACIÓN</span>
+      <h1>Gestión de publicaciones</h1>
+      <p>Consultá y administrá las publicaciones de la comunidad.</p>
+    </div>
+
+    <div class="header-actions">
+      <a routerLink="/admin" class="secondary-button">Volver al panel</a>
+      <button
+        type="button"
+        class="secondary-button"
+        (click)="loadPosts()"
+        [disabled]="loading"
+      >
+        Actualizar
+      </button>
+    </div>
+  </header>
+
+  @if (successMessage) {
+    <p class="feedback success" role="status">{{ successMessage }}</p>
+  }
+
+  @if (errorMessage) {
+    <p class="feedback error" role="alert">{{ errorMessage }}</p>
+  }
+
+  <section class="posts-section">
+    <div class="section-heading">
+      <div>
+        <h2>Publicaciones registradas</h2>
+        <p>{{ total }} publicaciones activas</p>
+      </div>
+    </div>
+
+    @if (loading) {
+      <div class="empty-state">Cargando publicaciones...</div>
+    } @else if (posts.length === 0) {
+      <div class="empty-state">
+        <h3>No hay publicaciones para mostrar</h3>
+        <p>No se encontraron publicaciones activas.</p>
+      </div>
+    } @else {
+      <div class="posts-list">
+        @for (post of posts; track post._id) {
+          <article class="post-item">
+            <div class="post-content">
+              <div class="post-meta">
+                <strong>@{{ post.authorUsername || 'Usuario' }}</strong>
+                <span>{{ post.createdAt | date:'dd/MM/yyyy HH:mm' }}</span>
+              </div>
+
+              <h3>{{ post.title }}</h3>
+              <p class="post-message">{{ post.message }}</p>
+
+              @if (post.image) {
+                <img
+                  class="post-image"
+                  [src]="post.image"
+                  [alt]="'Imagen de la publicación: ' + post.title"
+                />
+              }
+
+              <span class="likes-count">{{ post.likesCount }} likes</span>
+            </div>
+
+            <div class="post-actions">
+              <button
+                type="button"
+                class="delete-button"
+                (click)="requestDelete(post)"
+              >
+                Dar de baja
+              </button>
+            </div>
+          </article>
+        }
+      </div>
+
+      @if (total > limit) {
+        <nav class="pagination" aria-label="Paginación de publicaciones">
+          <button
+            type="button"
+            class="secondary-button"
+            (click)="previousPage()"
+            [disabled]="offset === 0 || loading"
+          >
+            Anterior
+          </button>
+
+          <span>Página {{ currentPage }} de {{ totalPages }}</span>
+
+          <button
+            type="button"
+            class="secondary-button"
+            (click)="nextPage()"
+            [disabled]="offset + limit >= total || loading"
+          >
+            Siguiente
+          </button>
+        </nav>
+      }
+    }
+  </section>
+
+  @if (pendingPost) {
+    <div class="modal-backdrop" (click)="cancelDelete()">
+      <section
+        class="confirmation-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="delete-title"
+        (click)="$event.stopPropagation()"
+      >
+        <h2 id="delete-title">Dar de baja publicación</h2>
+
+        <p>
+          ¿Estás seguro de que querés dar de baja la publicación
+          <strong>{{ pendingPost.title }}</strong>?
+        </p>
+
+        <p class="modal-note">
+          La publicación dejará de estar visible para los usuarios.
+        </p>
+
+        <div class="modal-actions">
+          <button
+            type="button"
+            class="secondary-button"
+            (click)="cancelDelete()"
+            [disabled]="isDeleting"
+          >
+            Cancelar
+          </button>
+
+          <button
+            type="button"
+            class="delete-button"
+            (click)="confirmDelete()"
+            [disabled]="isDeleting"
+          >
+            {{ isDeleting ? 'Procesando...' : 'Confirmar baja' }}
+          </button>
+        </div>
+      </section>
+    </div>
+  }
+</main>

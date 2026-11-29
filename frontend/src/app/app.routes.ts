@@ -5,6 +5,7 @@ import { Publications } from './features/publications/publications';
 import { Profile } from './features/profiles/profile';
 import { Users } from './features/admin/users/users';
 import { AdminDashboard } from './features/admin/admin-dashboard/admin-dashboard';
+import { AdminPosts } from './features/admin/posts/posts';
 
 export const routes: Routes = [
   {
@@ -30,6 +31,10 @@ export const routes: Routes = [
   {
     path: 'admin/users',
     component: Users,
+  },
+  {
+    path: 'admin/posts',
+    component: AdminPosts,
   },
   {
     path: '',
