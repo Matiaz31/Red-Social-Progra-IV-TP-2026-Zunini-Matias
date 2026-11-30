@@ -1,5 +1,6 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { RouterLink } from '@angular/router';
 
 interface StatItem {
   date: string;
@@ -30,13 +31,13 @@ interface DashboardResponse {
 @Component({
   selector: 'app-admin-stats',
   standalone: true,
-  imports: [],
+  imports: [RouterLink],
   templateUrl: './admin-stats.html',
   styleUrl: './admin-stats.scss',
 })
 export class AdminStats implements OnInit {
   private http = inject(HttpClient);
-
+  private cdr = inject(ChangeDetectorRef);
   data: DashboardResponse | null = null;
   loading = false;
   error = '';
@@ -51,25 +52,27 @@ export class AdminStats implements OnInit {
   loadStats(): void {
     this.loading = true;
     this.error = '';
+    this.data = null;
 
-    this.http
-      .get<DashboardResponse>(
-        `http://localhost:3000/stats?days=${this.selectedDays}`,
-      )
-      .subscribe({
-        next: (response) => {
-          this.data = response;
-          this.loading = false;
-        },
-        error: (error) => {
-          console.error('Error al cargar estadísticas:', error);
-          this.error =
-            error.status === 403
-              ? 'No tenés permisos para consultar las estadísticas.'
-              : 'No se pudieron cargar las estadísticas. Intentá nuevamente.';
-          this.loading = false;
-        },
-      });
+    this.http.get<DashboardResponse>(
+      `http://localhost:3000/stats?days=${this.selectedDays}`,
+    ).subscribe({
+      next: (response) => {
+        this.data = response;
+        this.loading = false;
+        this.cdr.detectChanges();
+      },
+      error: (error) => {
+        console.error('Error al cargar estadísticas:', error);
+
+        this.error = error.status === 403
+          ? 'No tenés permisos para consultar las estadísticas.'
+          : 'No se pudieron cargar las estadísticas. Intentá nuevamente.';
+
+        this.loading = false;
+        this.cdr.detectChanges();
+      },
+    });
   }
 
   changePeriod(event: Event): void {
