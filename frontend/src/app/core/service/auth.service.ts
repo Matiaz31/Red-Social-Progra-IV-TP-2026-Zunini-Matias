@@ -36,7 +36,6 @@ export interface AuthResponse {
   providedIn: 'root'
 })
 export class AuthService {
-
   private readonly apiUrl = environment.apiUrl;
   readonly showRefreshModal = signal(false);
   private sessionTimer?: ReturnType<typeof setTimeout>;
@@ -94,9 +93,39 @@ export class AuthService {
       clearTimeout(this.sessionTimer);
     }
 
-    this.sessionTimer = setTimeout(() => {
+    const token = localStorage.getItem('accessToken');
+
+    if (!token) {
+      return;
+    }
+
+    try {
+      const payloadPart = token.split('.')[1];
+      const normalizedPayload = payloadPart
+        .replace(/-/g, '+')
+        .replace(/_/g, '/');
+      const decodedPayload = atob(
+        normalizedPayload.padEnd(
+          Math.ceil(normalizedPayload.length / 4) * 4,
+          '='
+        )
+      );
+      const payload = JSON.parse(decodedPayload) as { exp?: number };
+
+      if (typeof payload.exp !== 'number') {
+        this.showRefreshModal.set(true);
+        return;
+      }
+
+      const warningTime = payload.exp * 1000 - 5 * 60 * 1000;
+      const delay = Math.max(0, warningTime - Date.now());
+
+      this.sessionTimer = setTimeout(() => {
+        this.showRefreshModal.set(true);
+      }, delay);
+    } catch {
       this.showRefreshModal.set(true);
-    }, 10 * 60 * 1000);
+    }
   }
 
   renewSession(): void {
@@ -114,7 +143,6 @@ export class AuthService {
   dismissRefreshModal(): void {
     this.showRefreshModal.set(false);
   }
-
 
   getCurrentUser(): AuthUser | null {
     const user = localStorage.getItem('currentUser');
@@ -151,6 +179,11 @@ export class AuthService {
   }
 
   logout(): void {
+    if (this.sessionTimer) {
+      clearTimeout(this.sessionTimer);
+    }
+
+    this.showRefreshModal.set(false);
     localStorage.removeItem('accessToken');
     localStorage.removeItem('currentUser');
     this.router.navigate(['/login']);
