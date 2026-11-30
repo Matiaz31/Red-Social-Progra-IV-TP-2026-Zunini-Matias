@@ -128,13 +128,12 @@
                 <div class="bar-column">
                   <div class="bar-area">
                     @if (bar.total > 0) {
-                      <span class="bar-value" [style.bottom.%]="bar.height + 2">{{ bar.total }}</span>
                       <div class="bar" [style.height.%]="bar.height"
                         [title]="bar.date + ': ' + bar.total"></div>
                     }
                   </div>
 
-                  @if (shouldShowBarLabel(i, postsBars.length)) {
+                  @if (shouldShowBarLabel(i, postsBars)) {
                     <span class="bar-label">{{ formatBarDate(bar.date) }}</span>
                   }
                 </div>
@@ -247,12 +246,11 @@
                 <div class="bar-column">
                   <div class="bar-area">
                     @if (bar.total > 0) {
-                      <span class="bar-value" [style.bottom.%]="bar.height + 2">{{ bar.total }}</span>
                       <div class="bar" [style.height.%]="bar.height"
                         [title]="bar.date + ': ' + bar.total"></div>
                     }
                   </div>
-                  @if (shouldShowBarLabel(i, likesBars.length)) {
+                  @if (shouldShowBarLabel(i, likesBars)) {
                     <span class="bar-label">{{ formatBarDate(bar.date) }}</span>
                   }
                 </div>
