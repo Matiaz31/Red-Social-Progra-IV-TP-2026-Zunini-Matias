@@ -84,10 +84,13 @@ export class PostsService {
     const alreadyLiked = post.likes.some(id => id.toString() === userId);
     if (alreadyLiked) throw new ConflictException('Ya diste like a esta publicación');
 
-    await this.postModel.updateOne(
-      { _id: postId, isActive: true },
+    const updateResult = await this.postModel.updateOne(
+      { _id: postId, isActive: true, likes: { $ne: new Types.ObjectId(userId) } },
       { $addToSet: { likes: new Types.ObjectId(userId) } },
     );
+    if (updateResult.modifiedCount === 0) {
+      throw new ConflictException('Ya diste like a esta publicación');
+    }
     await this.activityModel.create({
       type: 'like',
       userId: new Types.ObjectId(userId),
