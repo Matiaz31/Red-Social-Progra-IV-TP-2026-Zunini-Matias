@@ -7,13 +7,14 @@ import {
   ChangeDetectorRef,
 } from '@angular/core';
 import { DatePipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { Post, PostsService } from '../../../core/service/posts';
 import { AuthService } from '../../../core/service/auth.service';
 
 @Component({
   selector: 'app-post-card',
-  imports: [DatePipe],
+  imports: [DatePipe, RouterLink],
   templateUrl: './post-card.html',
   styleUrl: './post-card.scss',
 })

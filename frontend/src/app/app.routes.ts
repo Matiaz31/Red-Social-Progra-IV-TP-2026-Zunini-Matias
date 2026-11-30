@@ -22,6 +22,10 @@ export const routes: Routes = [
     component: Publications,
   },
   {
+    path: 'profile/:id',
+    component: Profile,
+  },
+  {
     path: 'profile',
     component: Profile,
   },

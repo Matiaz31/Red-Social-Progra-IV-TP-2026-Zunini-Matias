@@ -26,6 +26,15 @@
   background: #e5eee5;
   color: #526b57;
   font-weight: 700;
+  text-decoration: none;
+  overflow: hidden;
+  flex-shrink: 0;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
 }
 
 .post-author {
@@ -35,6 +44,16 @@
 
   strong {
     font-size: 14px;
+
+    a {
+      color: inherit;
+      text-decoration: none;
+
+      &:hover {
+        color: #718b78;
+        text-decoration: underline;
+      }
+    }
   }
 
   small {

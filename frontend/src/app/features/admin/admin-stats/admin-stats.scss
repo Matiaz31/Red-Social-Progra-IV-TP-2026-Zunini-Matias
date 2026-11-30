@@ -252,9 +252,10 @@
 .bar-chart {
   display: flex;
   align-items: flex-end;
-  gap: 7px;
+  gap: 1px;
   height: 190px;
   padding-top: 10px;
+  overflow: hidden;
 }
 
 .bar-column {
@@ -265,16 +266,11 @@
   justify-content: flex-end;
   min-width: 0;
   height: 100%;
-  gap: 7px;
-}
-
-.bar-value {
-  min-height: 14px;
-  color: #c4c9d2;
-  font-size: 10px;
+  gap: 4px;
 }
 
 .bar-area {
+  position: relative;
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -290,13 +286,10 @@
   transition: height 0.3s ease;
 }
 
-.empty-bar {
-  background: #343b49;
-}
-
 .bar-label {
   color: #a0a6b2;
   font-size: 10px;
+  white-space: nowrap;
 }
 
 .chart-footnote {
@@ -455,5 +448,30 @@ button:disabled {
   .secondary-button {
     flex: 1;
     text-align: center;
+  }
+}
+
+.activity-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.activity-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 11px 13px;
+  color: #c4c9d2;
+  background: #171c26;
+  border: 1px solid #2a303b;
+  border-radius: 8px;
+
+  strong {
+    color: #c2b5ed;
+    font-size: 15px;
   }
 }

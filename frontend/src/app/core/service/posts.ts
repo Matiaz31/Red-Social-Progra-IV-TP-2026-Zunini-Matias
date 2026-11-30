@@ -7,6 +7,7 @@ export interface Post {
   _id: string;
   userId: string;
   authorUsername: string;
+  authorProfileImage?: string;
   title: string;
   message: string;
   image: string;

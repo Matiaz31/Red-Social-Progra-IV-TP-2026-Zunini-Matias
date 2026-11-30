@@ -6,6 +6,13 @@
 } @else {
   <router-outlet />
 
+  @if (authService.getCurrentUser()?.role === 'administrador') {
+    <a class="global-admin-link" routerLink="/admin">
+      <span aria-hidden="true">⚙</span>
+      Administración
+    </a>
+  }
+
   @if (authService.showRefreshModal()) {
     <div class="modal-overlay">
       <div class="session-modal">
