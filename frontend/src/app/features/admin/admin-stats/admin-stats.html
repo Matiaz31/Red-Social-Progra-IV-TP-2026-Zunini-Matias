@@ -124,9 +124,11 @@
 
           @if (data.postsByDate.length > 0) {
             <div class="bar-chart">
-              @for (bar of postsBars; track bar.date) {
+              @for (bar of postsBars; track bar.date; let i = $index) {
                 <div class="bar-column">
-                  <span class="bar-value">{{ bar.total }}</span>
+                  @if (bar.total > 0) {
+                    <span class="bar-value">{{ bar.total }}</span>
+                  }
 
                   <div class="bar-area">
                     <div
@@ -137,7 +139,9 @@
                     ></div>
                   </div>
 
-                  <span class="bar-label">{{ bar.date.slice(8, 10) }}</span>
+                  @if (shouldShowBarLabel(i, postsBars.length)) {
+                    <span class="bar-label">{{ formatBarDate(bar.date) }}</span>
+                  }
                 </div>
               }
             </div>
@@ -244,15 +248,19 @@
           </div>
           @if (data.likesByDate.length > 0) {
             <div class="bar-chart">
-              @for (bar of likesBars; track bar.date) {
+              @for (bar of likesBars; track bar.date; let i = $index) {
                 <div class="bar-column">
-                  <span class="bar-value">{{ bar.total }}</span>
+                  @if (bar.total > 0) {
+                    <span class="bar-value">{{ bar.total }}</span>
+                  }
                   <div class="bar-area">
                     <div class="bar" [style.height.%]="bar.height"
                       [class.empty-bar]="bar.total === 0"
                       [title]="bar.date + ': ' + bar.total"></div>
                   </div>
-                  <span class="bar-label">{{ bar.date.slice(8, 10) }}</span>
+                  @if (shouldShowBarLabel(i, likesBars.length)) {
+                    <span class="bar-label">{{ formatBarDate(bar.date) }}</span>
+                  }
                 </div>
               }
             </div>
