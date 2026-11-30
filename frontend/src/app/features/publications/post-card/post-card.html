@@ -1,6 +1,12 @@
 <article class="post-card">
   <div class="post-header">
-    <a class="post-avatar" [routerLink]="['/profile', post.userId]" aria-label="Ver perfil del autor">U</a>
+    <a class="post-avatar" [routerLink]="['/profile', post.userId]" aria-label="Ver perfil del autor">
+      @if (post.authorProfileImage) {
+        <img [src]="post.authorProfileImage" alt="Foto del autor" />
+      } @else {
+        {{ post.authorUsername.charAt(0).toUpperCase() }}
+      }
+    </a>
 
     <div class="post-author">
       <strong><a [routerLink]="['/profile', post.userId]">{{ post.authorUsername }}</a></strong>
