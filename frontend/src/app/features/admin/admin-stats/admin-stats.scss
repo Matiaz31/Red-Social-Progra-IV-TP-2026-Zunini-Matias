@@ -457,3 +457,28 @@ button:disabled {
     text-align: center;
   }
 }
+
+.activity-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.activity-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 11px 13px;
+  color: #c4c9d2;
+  background: #171c26;
+  border: 1px solid #2a303b;
+  border-radius: 8px;
+
+  strong {
+    color: #c2b5ed;
+    font-size: 15px;
+  }
+}
