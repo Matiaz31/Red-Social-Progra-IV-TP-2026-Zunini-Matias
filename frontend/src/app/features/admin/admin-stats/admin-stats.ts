@@ -2,30 +2,23 @@ import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
 
-interface StatItem {
-  date: string;
-  total: number;
-}
-
-interface PostStatus {
-  label: string;
-  total: number;
-}
+interface StatItem { date: string; total: number; }
+interface RankedStat { username: string; total: number; }
+interface PostStatus { label: string; total: number; }
 
 interface DashboardResponse {
   period: number;
   summary: {
-    totalUsers: number;
-    activeUsers: number;
-    totalPosts: number;
-    activePosts: number;
-    inactivePosts: number;
-    totalComments: number;
+    totalUsers: number; activeUsers: number; totalPosts: number;
+    activePosts: number; inactivePosts: number; totalComments: number;
     totalLikes: number;
   };
   postStatus: PostStatus[];
   postsByDate: StatItem[];
   usersByDate: StatItem[];
+  loginsByUser: RankedStat[];
+  profileVisitsByUser: RankedStat[];
+  likesByDate: StatItem[];
 }
 
 @Component({
@@ -42,33 +35,27 @@ export class AdminStats implements OnInit {
   loading = false;
   error = '';
   selectedDays = 7;
-
   readonly periods = [7, 30, 90];
 
-  ngOnInit(): void {
-    this.loadStats();
-  }
+  ngOnInit(): void { this.loadStats(); }
 
   loadStats(): void {
     this.loading = true;
     this.error = '';
     this.data = null;
-
     this.http.get<DashboardResponse>(
       `http://localhost:3000/stats?days=${this.selectedDays}`,
     ).subscribe({
-      next: (response) => {
+      next: response => {
         this.data = response;
         this.loading = false;
         this.cdr.detectChanges();
       },
-      error: (error) => {
+      error: error => {
         console.error('Error al cargar estadísticas:', error);
-
         this.error = error.status === 403
           ? 'No tenés permisos para consultar las estadísticas.'
           : 'No se pudieron cargar las estadísticas. Intentá nuevamente.';
-
         this.loading = false;
         this.cdr.detectChanges();
       },
@@ -77,7 +64,6 @@ export class AdminStats implements OnInit {
 
   changePeriod(event: Event): void {
     const value = Number((event.target as HTMLSelectElement).value);
-
     if ([7, 30, 90].includes(value)) {
       this.selectedDays = value;
       this.loadStats();
@@ -85,46 +71,42 @@ export class AdminStats implements OnInit {
   }
 
   get postsMax(): number {
-    return Math.max(
-      1,
-      ...(this.data?.postsByDate.map((item) => item.total) ?? []),
-    );
+    return Math.max(1, ...(this.data?.postsByDate.map(item => item.total) ?? []));
   }
 
   get usersMax(): number {
-    return Math.max(
-      1,
-      ...(this.data?.usersByDate.map((item) => item.total) ?? []),
-    );
+    return Math.max(1, ...(this.data?.usersByDate.map(item => item.total) ?? []));
+  }
+
+  get likesMax(): number {
+    return Math.max(1, ...(this.data?.likesByDate.map(item => item.total) ?? []));
   }
 
   get postsBars(): { date: string; total: number; height: number }[] {
-    return (this.data?.postsByDate ?? []).map((item) => ({
-      ...item,
-      height: (item.total / this.postsMax) * 100,
+    return (this.data?.postsByDate ?? []).map(item => ({
+      ...item, height: (item.total / this.postsMax) * 100,
+    }));
+  }
+
+  get likesBars(): { date: string; total: number; height: number }[] {
+    return (this.data?.likesByDate ?? []).map(item => ({
+      ...item, height: (item.total / this.likesMax) * 100,
     }));
   }
 
   get usersLine(): string {
     const items = this.data?.usersByDate ?? [];
-
     if (items.length === 0) return '';
-
-    return items
-      .map((item, index) => {
-        const x = items.length === 1 ? 300 : (index / (items.length - 1)) * 600;
-        const y = 170 - (item.total / this.usersMax) * 150;
-
-        return `${x},${y}`;
-      })
-      .join(' ');
+    return items.map((item, index) => {
+      const x = items.length === 1 ? 300 : (index / (items.length - 1)) * 600;
+      const y = 170 - (item.total / this.usersMax) * 150;
+      return `${x},${y}`;
+    }).join(' ');
   }
 
   get activePostsPercentage(): number {
     const total = this.data?.summary.totalPosts ?? 0;
-
     if (total === 0) return 0;
-
     return ((this.data?.summary.activePosts ?? 0) / total) * 100;
   }
 }
