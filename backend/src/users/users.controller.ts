@@ -43,6 +43,11 @@ export class UsersController {
     return this.usersService.findAll();
   }
 
+  @Get(':id/public')
+  findPublicProfile(@Param('id') id: string) {
+    return this.usersService.findPublicProfile(id);
+  }
+
   @Get(':id')
   findOne(
     @Param('id') id: string,
