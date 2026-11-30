@@ -66,6 +66,26 @@ export class UsersService {
     return this.userModel.findById(id).exec();
   }
 
+  async findPublicProfile(id: string) {
+    if (!Types.ObjectId.isValid(id)) {
+      throw new BadRequestException(
+        'El identificador del usuario no es válido',
+      );
+    }
+
+    const user = await this.userModel
+      .findOne({ _id: id, isActive: true })
+      .select('_id firstName lastName username description profileImage createdAt')
+      .lean()
+      .exec();
+
+    if (!user) {
+      throw new NotFoundException('Usuario no encontrado');
+    }
+
+    return user;
+  }
+
   async findByEmailWithPassword(
     email: string,
   ): Promise<UserDocument | null> {
