@@ -127,16 +127,13 @@
               @for (bar of postsBars; track bar.date; let i = $index) {
                 <div class="bar-column">
                   @if (bar.total > 0) {
-                    <span class="bar-value">{{ bar.total }}</span>
-                  }
-
+                    }
                   <div class="bar-area">
-                    <div
-                      class="bar"
-                      [style.height.%]="bar.height"
-                      [class.empty-bar]="bar.total === 0"
-                      [title]="bar.date + ': ' + bar.total"
-                    ></div>
+                    @if (bar.total > 0) {
+                      <span class="bar-value" [style.bottom.%]="bar.height + 2">{{ bar.total }}</span>
+                      <div class="bar" [style.height.%]="bar.height"
+                        [title]="bar.date + ': ' + bar.total"></div>
+                    }
                   </div>
 
                   @if (shouldShowBarLabel(i, postsBars.length)) {
@@ -251,12 +248,13 @@
               @for (bar of likesBars; track bar.date; let i = $index) {
                 <div class="bar-column">
                   @if (bar.total > 0) {
-                    <span class="bar-value">{{ bar.total }}</span>
-                  }
+                    }
                   <div class="bar-area">
-                    <div class="bar" [style.height.%]="bar.height"
-                      [class.empty-bar]="bar.total === 0"
-                      [title]="bar.date + ': ' + bar.total"></div>
+                    @if (bar.total > 0) {
+                      <span class="bar-value" [style.bottom.%]="bar.height + 2">{{ bar.total }}</span>
+                      <div class="bar" [style.height.%]="bar.height"
+                        [title]="bar.date + ': ' + bar.total"></div>
+                    }
                   </div>
                   @if (shouldShowBarLabel(i, likesBars.length)) {
                     <span class="bar-label">{{ formatBarDate(bar.date) }}</span>
