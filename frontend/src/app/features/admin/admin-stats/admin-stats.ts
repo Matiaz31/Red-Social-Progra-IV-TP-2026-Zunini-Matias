@@ -70,28 +70,33 @@ export class AdminStats implements OnInit {
     }
   }
 
-  get postsMax(): number {
-    return Math.max(1, ...(this.data?.postsByDate.map(item => item.total) ?? []));
-  }
+  private buildBars(items: StatItem[]): { date: string; total: number; height: number }[] {
+    const interval = this.selectedDays === 30 ? 7 : this.selectedDays === 90 ? 15 : 1;
+    const groups: { date: string; total: number }[] = [];
 
-  get usersMax(): number {
-    return Math.max(1, ...(this.data?.usersByDate.map(item => item.total) ?? []));
-  }
+    for (let index = 0; index < items.length; index += interval) {
+      const group = items.slice(index, index + interval);
+      if (group.length > 0) {
+        groups.push({
+          date: group[0].date,
+          total: group.reduce((sum, item) => sum + item.total, 0),
+        });
+      }
+    }
 
-  get likesMax(): number {
-    return Math.max(1, ...(this.data?.likesByDate.map(item => item.total) ?? []));
+    const max = Math.max(1, ...groups.map(group => group.total));
+    return groups.map(group => ({
+      ...group,
+      height: (group.total / max) * 100,
+    }));
   }
 
   get postsBars(): { date: string; total: number; height: number }[] {
-    return (this.data?.postsByDate ?? []).map(item => ({
-      ...item, height: (item.total / this.postsMax) * 100,
-    }));
+    return this.buildBars(this.data?.postsByDate ?? []);
   }
 
   get likesBars(): { date: string; total: number; height: number }[] {
-    return (this.data?.likesByDate ?? []).map(item => ({
-      ...item, height: (item.total / this.likesMax) * 100,
-    }));
+    return this.buildBars(this.data?.likesByDate ?? []);
   }
 
   get usersLine(): string {
