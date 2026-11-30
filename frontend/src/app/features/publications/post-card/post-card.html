@@ -1,9 +1,9 @@
 <article class="post-card">
   <div class="post-header">
-    <div class="post-avatar">U</div>
+    <a class="post-avatar" [routerLink]="['/profile', post.userId]" aria-label="Ver perfil del autor">U</a>
 
     <div class="post-author">
-      <strong>{{ post.authorUsername }}</strong>
+      <strong><a [routerLink]="['/profile', post.userId]">{{ post.authorUsername }}</a></strong>
       <small>{{ post.createdAt | date:'dd/MM/yyyy HH:mm' }}</small>
     </div>
   </div>
