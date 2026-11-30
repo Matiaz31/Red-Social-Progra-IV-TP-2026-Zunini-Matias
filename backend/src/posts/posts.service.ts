@@ -121,6 +121,7 @@ export class PostsService {
             {
               $addFields: {
                 authorUsername: '$author.username',
+                authorProfileImage: '$author.profileImage',
               },
             },
             {
