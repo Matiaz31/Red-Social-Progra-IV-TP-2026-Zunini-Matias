@@ -55,8 +55,8 @@
         <section class="profile-content">
 
           <div class="section-heading">
-            <h2>Mi perfil</h2>
-            <p>Tu información personal en Social.</p>
+            <h2>{{ isOwnProfile ? 'Mi perfil' : 'Perfil de usuario' }}</h2>
+            <p>{{ isOwnProfile ? 'Tu información personal en Social.' : 'Conocé más sobre esta persona en Social.' }}</p>
           </div>
 
           <div class="profile-card">
@@ -65,67 +65,74 @@
 
             <div class="profile-information">
               <div class="profile-avatar">
-                @if (currentUser?.profileImage) {
+                @if (profileUser?.profileImage) {
                   <img
                     [src]="currentUser?.profileImage"
                     alt="Foto de perfil"
                   />
                 } @else {
-                  {{ currentUser?.firstName?.charAt(0) }}
+                  {{ profileUser?.firstName?.charAt(0) }}
                 }
               </div>
 
               <div class="profile-name">
-                <h1>{{ currentUser?.firstName }} {{ currentUser?.lastName }}</h1>
-                <span>@{{ currentUser?.username }}</span>
+                <h1>{{ profileUser?.firstName }} {{ profileUser?.lastName }}</h1>
+                <span>@{{ profileUser?.username }}</span>
               </div>
 
               <p class="profile-description">
-                {{ currentUser?.description || 'Todavía no agregaste una descripción.' }}
+                {{ profileUser?.description || (isOwnProfile ? 'Todavía no agregaste una descripción.' : 'Este usuario todavía no agregó una descripción.') }}
               </p>
             </div>
 
           </div>
 
-          <section class="personal-information">
-            <h3>Información personal</h3>
-
-            <div class="information-grid">
-
-              <div class="information-item">
-                <span>Nombre</span>
-                <strong>{{ currentUser?.firstName }}</strong>
+          @if (isOwnProfile) {
+            <section class="personal-information">
+              <h3>Información personal</h3>
+  
+              <div class="information-grid">
+  
+                <div class="information-item">
+                  <span>Nombre</span>
+                  <strong>{{ currentUser?.firstName }}</strong>
+                </div>
+  
+                <div class="information-item">
+                  <span>Apellido</span>
+                  <strong>{{ currentUser?.lastName }}</strong>
+                </div>
+  
+                <div class="information-item">
+                  <span>Nombre de usuario</span>
+                  <strong>@{{ currentUser?.username }}</strong>
+                </div>
+  
+                <div class="information-item">
+                  <span>Correo electrónico</span>
+                  <strong>{{ currentUser?.email }}</strong>
+                </div>
+  
+                <div class="information-item">
+                  <span>Fecha de nacimiento</span>
+                  <strong>{{ currentUser?.birthDate | date:'dd/MM/yyyy' }}</strong>
+                </div>
+  
               </div>
-
-              <div class="information-item">
-                <span>Apellido</span>
-                <strong>{{ currentUser?.lastName }}</strong>
-              </div>
-
-              <div class="information-item">
-                <span>Nombre de usuario</span>
-                <strong>@{{ currentUser?.username }}</strong>
-              </div>
-
-              <div class="information-item">
-                <span>Correo electrónico</span>
-                <strong>{{ currentUser?.email }}</strong>
-              </div>
-
-              <div class="information-item">
-                <span>Fecha de nacimiento</span>
-                <strong>{{ currentUser?.birthDate | date:'dd/MM/yyyy' }}</strong>
-              </div>
-
-            </div>
-          </section>
+            </section>
+  
+          }
           <section class="my-publications">
             <div class="section-heading">
-              <h2>Mis publicaciones</h2>
-              <p>Estas son tus últimas 3 publicaciones.</p>
+              <h2>{{ isOwnProfile ? 'Mis publicaciones' : 'Publicaciones recientes' }}</h2>
+              <p>{{ isOwnProfile ? 'Estas son tus últimas 3 publicaciones.' : 'Las últimas 3 publicaciones de este usuario.' }}</p>
             </div>
 
-            @if (loadingPosts) {
+            @if (loadingProfile) {
+              <p>Cargando perfil...</p>
+            } @else if (profileError) {
+              <p>{{ profileError }}</p>
+            } @else if (loadingPosts) {
               <p>Cargando publicaciones...</p>
             } @else if (posts.length === 0) {
               <div class="empty-publications">
