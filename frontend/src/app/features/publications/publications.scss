@@ -542,3 +542,32 @@
     font-weight: 700;
   }
 }
+
+.feed-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 24px;
+  padding: 18px;
+  color: #718075;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.feed-error {
+  flex-wrap: wrap;
+  color: #a36c68;
+
+  button {
+    padding: 8px 14px;
+    border: 1px solid #dce6da;
+    border-radius: 9px;
+    background: #edf2eb;
+    color: #617b68;
+    font-family: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+}
