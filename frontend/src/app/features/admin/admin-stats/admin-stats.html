@@ -1,0 +1,196 @@
+<main class="admin-stats">
+  <header class="stats-header">
+    <div>
+      <span class="eyebrow">ADMINISTRACIÓN</span>
+      <h1>Estadísticas</h1>
+      <p>Resumen general de la actividad de la plataforma.</p>
+    </div>
+
+    <div class="header-actions">
+      <a routerLink="/admin" class="back-link">Volver al panel</a>
+
+      <select
+        class="period-select"
+        [value]="selectedDays"
+        (change)="changePeriod($event)"
+        aria-label="Período de estadísticas"
+      >
+        <option value="7">Últimos 7 días</option>
+        <option value="30">Últimos 30 días</option>
+        <option value="90">Últimos 90 días</option>
+      </select>
+    </div>
+  </header>
+
+  @if (loading) {
+    <div class="state-message">
+      <div class="loader"></div>
+      <p>Cargando estadísticas...</p>
+    </div>
+  } @else if (error) {
+    <div class="state-message error-message">
+      <p>{{ error }}</p>
+      <button class="retry-button" (click)="loadStats()">
+        Reintentar
+      </button>
+    </div>
+  } @else if (data) {
+    <section class="stats-section">
+      <div class="section-heading">
+        <h2>Resumen general</h2>
+        <span>Datos de los últimos {{ data.period }} días</span>
+      </div>
+
+      <div class="stats-grid">
+        <article class="stat-card">
+          <span class="stat-label">Usuarios registrados</span>
+          <strong>{{ data.summary.totalUsers }}</strong>
+          <span class="stat-description">
+            {{ data.summary.activeUsers }} usuarios activos
+          </span>
+        </article>
+
+        <article class="stat-card">
+          <span class="stat-label">Publicaciones</span>
+          <strong>{{ data.summary.totalPosts }}</strong>
+          <span class="stat-description">
+            {{ data.summary.activePosts }} publicaciones activas
+          </span>
+        </article>
+
+        <article class="stat-card">
+          <span class="stat-label">Comentarios</span>
+          <strong>{{ data.summary.totalComments }}</strong>
+          <span class="stat-description">Comentarios registrados</span>
+        </article>
+
+        <article class="stat-card">
+          <span class="stat-label">Reacciones</span>
+          <strong>{{ data.summary.totalLikes }}</strong>
+          <span class="stat-description">Me gusta en publicaciones activas</span>
+        </article>
+      </div>
+    </section>
+
+    <section class="charts-grid">
+      <article class="chart-card">
+        <div class="chart-heading">
+          <div>
+            <h2>Estado de publicaciones</h2>
+            <p>Publicaciones activas y dadas de baja.</p>
+          </div>
+        </div>
+
+        <div class="status-summary">
+          <div class="status-total">
+            <strong>{{ data.summary.totalPosts }}</strong>
+            <span>Publicaciones totales</span>
+          </div>
+
+          <div class="status-list">
+            @for (item of data.postStatus; track item.label) {
+              <div class="status-item">
+                <span
+                  class="status-dot"
+                  [class.inactive-dot]="item.label === 'Dadas de baja'"
+                ></span>
+                <span>{{ item.label }}</span>
+                <strong>{{ item.total }}</strong>
+              </div>
+            }
+          </div>
+        </div>
+
+        <div class="status-bar" aria-label="Distribución de publicaciones">
+          <div
+            class="status-bar-active"
+            [style.width.%]="activePostsPercentage"
+          ></div>
+          <div
+            class="status-bar-inactive"
+            [style.width.%]="100 - activePostsPercentage"
+          ></div>
+        </div>
+      </article>
+
+      <article class="chart-card">
+        <div class="chart-heading">
+          <div>
+            <h2>Publicaciones por día</h2>
+            <p>Cantidad de publicaciones creadas.</p>
+          </div>
+        </div>
+
+        @if (data.postsByDate.length > 0) {
+          <div class="bar-chart">
+            @for (bar of postsBars; track bar.date) {
+              <div class="bar-column">
+                <span class="bar-value">{{ bar.total }}</span>
+
+                <div class="bar-area">
+                  <div
+                    class="bar"
+                    [style.height.%]="bar.height"
+                    [class.empty-bar]="bar.total === 0"
+                    [title]="bar.date + ': ' + bar.total"
+                  ></div>
+                </div>
+
+                <span class="bar-label">{{ bar.date.slice(8, 10) }}</span>
+              </div>
+            }
+          </div>
+
+          <p class="chart-footnote">Día del mes</p>
+        } @else {
+          <p class="empty-chart">No hay publicaciones en este período.</p>
+        }
+      </article>
+
+      <article class="chart-card users-chart-card">
+        <div class="chart-heading">
+          <div>
+            <h2>Usuarios registrados</h2>
+            <p>Evolución de los registros por día.</p>
+          </div>
+        </div>
+
+        @if (data.usersByDate.length > 0) {
+          <div class="line-chart">
+            <svg
+              viewBox="0 0 600 190"
+              preserveAspectRatio="none"
+              role="img"
+              aria-label="Gráfico de usuarios registrados por día"
+            >
+              <line x1="0" y1="20" x2="600" y2="20" class="grid-line" />
+              <line x1="0" y1="70" x2="600" y2="70" class="grid-line" />
+              <line x1="0" y1="120" x2="600" y2="120" class="grid-line" />
+              <line x1="0" y1="170" x2="600" y2="170" class="grid-line" />
+
+              <polyline
+                [attr.points]="usersLine"
+                class="users-line"
+              />
+
+              @for (item of data.usersByDate; track item.date; let i = $index) {
+                <circle
+                  [attr.cx]="data.usersByDate.length === 1 ? 300 : (i / (data.usersByDate.length - 1)) * 600"
+                  [attr.cy]="170 - (item.total / usersMax) * 150"
+                  r="4"
+                  class="line-point"
+                >
+                  <title>{{ item.date }}: {{ item.total }} usuarios</title>
+                </circle>
+              }
+            </svg>
+          </div>
+
+          <p class="chart-footnote">Evolución diaria de usuarios registrados</p>
+        } @else {
+          <p class="empty-chart">No hay registros en este período.</p>
+        }
+      </article>
+    </section>
+  }
+</main>
