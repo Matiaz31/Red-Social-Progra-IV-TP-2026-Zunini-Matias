@@ -19,7 +19,7 @@
           <span class="side-label">Publicaciones</span>
         </a>
 
-        <a class="side-link active" routerLink="/profile">
+        <a class="side-link" [class.active]="isOwnProfile" routerLink="/profile">
           <span class="side-icon">◎</span>
           <span class="side-label">Mi perfil</span>
         </a>
