@@ -1,4 +1,10 @@
-import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  OnDestroy,
+  ChangeDetectorRef,
+  HostListener,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService, AuthUser } from '../../core/service/auth.service';
 import { PostsService, Post } from '../../core/service/posts';
@@ -19,7 +25,10 @@ export class Publications implements OnInit, OnDestroy {
   posts: Post[] = [];
 
   loading = false;
+  loadingMore = false;
+  hasMore = true;
   errorMessage = '';
+  loadMoreError = '';
 
   sortBy: 'date' | 'likes' = 'date';
   offset = 0;
@@ -36,8 +45,7 @@ export class Publications implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.currentUser = this.authService.getCurrentUser();
-
-    this.loadPosts();
+    this.loadPosts(true);
 
     this.sidebarTimeout = setTimeout(() => {
       this.isSidebarExpanded = false;
@@ -46,26 +54,80 @@ export class Publications implements OnInit, OnDestroy {
     }, 1000);
   }
 
-  loadPosts(): void {
-    this.loading = true;
-    this.errorMessage = '';
+  loadPosts(reset = false): void {
+    if (this.loading || this.loadingMore || (!reset && !this.hasMore)) {
+      return;
+    }
+
+    if (reset) {
+      this.posts = [];
+      this.offset = 0;
+      this.total = 0;
+      this.hasMore = true;
+      this.errorMessage = '';
+      this.loadMoreError = '';
+      this.loading = true;
+    } else {
+      this.loadingMore = true;
+      this.loadMoreError = '';
+    }
+
+    const requestOffset = this.offset;
 
     this.postsService
-      .getPosts(this.sortBy, this.offset, this.limit)
+      .getPosts(this.sortBy, requestOffset, this.limit)
       .subscribe({
         next: (response) => {
-        this.posts = response.posts;
-        this.total = response.total;
-        this.loading = false;
-        this.cdr.detectChanges();
-      },
+          this.posts = reset
+            ? response.posts
+            : [...this.posts, ...response.posts];
+          this.total = response.total;
+          this.offset = this.posts.length;
+          this.hasMore = this.posts.length < this.total;
+          this.loading = false;
+          this.loadingMore = false;
+          this.cdr.detectChanges();
+
+          // Si la primera tanda no ocupa toda la pantalla, seguimos cargando
+          // hasta que haya contenido suficiente para poder hacer scroll.
+          setTimeout(() => this.loadMoreIfNeeded(), 0);
+        },
         error: (error) => {
           console.error('Error al cargar publicaciones:', error);
-          this.errorMessage =
-            'No se pudieron cargar las publicaciones. Intentá nuevamente.';
+          if (reset) {
+            this.errorMessage =
+              'No se pudieron cargar las publicaciones. Intentá nuevamente.';
+          } else {
+            this.loadMoreError =
+              'No se pudieron cargar más publicaciones. Intentá nuevamente.';
+          }
           this.loading = false;
+          this.loadingMore = false;
+          this.cdr.detectChanges();
         },
       });
+  }
+
+  changeSort(sortBy: 'date' | 'likes'): void {
+    if (this.sortBy === sortBy) return;
+    this.sortBy = sortBy;
+    this.loadPosts(true);
+  }
+
+  @HostListener('window:scroll')
+  onWindowScroll(): void {
+    this.loadMoreIfNeeded();
+  }
+
+  private loadMoreIfNeeded(): void {
+    if (this.loading || this.loadingMore || !this.hasMore) return;
+
+    const scrollPosition = window.innerHeight + window.scrollY;
+    const pageHeight = document.documentElement.scrollHeight;
+
+    if (pageHeight - scrollPosition < 350) {
+      this.loadPosts();
+    }
   }
 
   onSidebarMouseEnter(): void {
@@ -79,10 +141,12 @@ export class Publications implements OnInit, OnDestroy {
       this.isSidebarExpanded = false;
     }
   }
-    
+
   onPostDeleted(postId: string): void {
     this.posts = this.posts.filter((post) => post._id !== postId);
-    this.total--;
+    this.total = Math.max(0, this.total - 1);
+    this.offset = this.posts.length;
+    this.hasMore = this.posts.length < this.total;
 
     this.successMessage = 'Publicación eliminada correctamente.';
 
@@ -102,23 +166,5 @@ export class Publications implements OnInit, OnDestroy {
     if (this.sidebarTimeout) {
       clearTimeout(this.sidebarTimeout);
     }
-  }
-
-  previousPage(): void {
-    if (this.offset === 0) return;
-
-    this.offset = Math.max(0, this.offset - this.limit);
-    this.loadPosts();
-  }
-
-  nextPage(): void {
-    if (this.offset + this.limit >= this.total) return;
-
-    this.offset += this.limit;
-    this.loadPosts();
-  }
-
-  get totalPages(): number {
-    return Math.ceil(this.total / this.limit);
   }
 }
