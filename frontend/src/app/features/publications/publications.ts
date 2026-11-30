@@ -27,6 +27,11 @@ export class Publications implements OnInit, OnDestroy {
   total = 0;
 
   successMessage = '';
+  showCreateModal = false;
+  creatingPost = false;
+  selectedImage: File | null = null;
+  createError = '';
+  imageError = '';
 
   constructor(
     private cdr: ChangeDetectorRef,
@@ -64,6 +69,78 @@ export class Publications implements OnInit, OnDestroy {
           this.errorMessage =
             'No se pudieron cargar las publicaciones. Intentá nuevamente.';
           this.loading = false;
+        },
+      });
+  }
+
+
+  openCreateModal(): void {
+    this.showCreateModal = true;
+    this.createError = '';
+    this.imageError = '';
+    this.selectedImage = null;
+  }
+
+  closeCreateModal(): void {
+    if (this.creatingPost) return;
+    this.showCreateModal = false;
+    this.createError = '';
+    this.imageError = '';
+    this.selectedImage = null;
+  }
+
+  onImageSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0] ?? null;
+    this.imageError = '';
+    this.selectedImage = null;
+
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      this.imageError = 'El archivo seleccionado debe ser una imagen.';
+      input.value = '';
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      this.imageError = 'La imagen no puede superar los 5 MB.';
+      input.value = '';
+      return;
+    }
+
+    this.selectedImage = file;
+  }
+
+  createPost(title: string, message: string): void {
+    const cleanTitle = title.trim();
+    const cleanMessage = message.trim();
+
+    if (!cleanTitle || !cleanMessage || this.creatingPost || this.imageError) return;
+
+    this.creatingPost = true;
+    this.createError = '';
+
+    this.postsService.createPost(cleanTitle, cleanMessage, this.selectedImage ?? undefined)
+      .subscribe({
+        next: () => {
+          this.creatingPost = false;
+          this.showCreateModal = false;
+          this.selectedImage = null;
+          this.offset = 0;
+          this.successMessage = 'Publicación creada correctamente.';
+          this.loadPosts();
+          setTimeout(() => {
+            this.successMessage = '';
+            this.cdr.detectChanges();
+          }, 3000);
+          this.cdr.detectChanges();
+        },
+        error: (error) => {
+          console.error('Error al crear la publicación:', error);
+          this.creatingPost = false;
+          this.createError = error?.error?.message || 'No se pudo crear la publicación. Intentá nuevamente.';
+          this.cdr.detectChanges();
         },
       });
   }
