@@ -104,9 +104,10 @@ export class AdminStats implements OnInit {
     }).join(' ');
   }
 
-  shouldShowBarLabel(index: number, total: number): boolean {
-    const interval = Math.max(1, Math.ceil(total / 7));
-    return index === 0 || index === total - 1 || index % interval === 0;
+  shouldShowBarLabel(index: number, bars: StatItem[]): boolean {
+    const day = Number(bars[index]?.date.slice(8, 10));
+    const interval = bars.length > 31 ? 10 : 5;
+    return index === 0 || index === bars.length - 1 || day === 1 || day % interval === 0;
   }
 
   formatBarDate(date: string): string {
