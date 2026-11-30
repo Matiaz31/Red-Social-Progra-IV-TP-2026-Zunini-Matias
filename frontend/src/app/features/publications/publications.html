@@ -74,13 +74,14 @@
               <select
                 id="sortBy"
                 [value]="sortBy"
-                (change)="sortBy = $any($event.target).value; offset = 0; loadPosts()"
+                (change)="changeSort($any($event.target).value)"
               >
                 <option value="date">Más recientes</option>
                 <option value="likes">Más populares</option>
               </select>
             </div>
           </div>
+
           @if (successMessage) {
             <div class="success-toast" role="status">
               <span>✓</span>
@@ -88,16 +89,16 @@
             </div>
           }
 
-          @if (loading) {
+          @if (loading && posts.length === 0) {
             <div class="empty-state">
               <h3>Cargando publicaciones...</h3>
-              <p>Estamos buscando las últimas novedades.</p> 
+              <p>Estamos buscando las últimas novedades.</p>
             </div>
-          } @else if (errorMessage) {
+          } @else if (errorMessage && posts.length === 0) {
             <div class="empty-state">
               <h3>No pudimos cargar las publicaciones</h3>
               <p>{{ errorMessage }}</p>
-              <button type="button" (click)="loadPosts()">
+              <button type="button" (click)="loadPosts(true)">
                 Reintentar
               </button>
             </div>
@@ -120,27 +121,22 @@
               }
             </div>
 
-            @if (total > limit) {
-              <div class="pagination">
-                <button
-                  type="button"
-                  [disabled]="offset === 0 || loading"
-                  (click)="previousPage()"
-                >
-                  Anterior
-                </button>
+            @if (loadingMore) {
+              <div class="feed-status" role="status">
+                Cargando más publicaciones...
+              </div>
+            }
 
-                <span>
-                  Página {{ offset / limit + 1 }} de {{ totalPages }}
-                </span>
+            @if (loadMoreError) {
+              <div class="feed-status feed-error" role="alert">
+                <span>{{ loadMoreError }}</span>
+                <button type="button" (click)="loadPosts()">Reintentar</button>
+              </div>
+            }
 
-                <button
-                  type="button"
-                  [disabled]="offset + limit >= total || loading"
-                  (click)="nextPage()"
-                >
-                  Siguiente
-                </button>
+            @if (!hasMore && posts.length > 0) {
+              <div class="feed-status">
+                Llegaste al final de las publicaciones.
               </div>
             }
           }
