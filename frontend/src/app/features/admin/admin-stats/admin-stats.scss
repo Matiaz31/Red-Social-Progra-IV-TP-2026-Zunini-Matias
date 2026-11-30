@@ -252,7 +252,7 @@
 .bar-chart {
   display: flex;
   align-items: flex-end;
-  gap: 2px;
+  gap: 1px;
   height: 190px;
   padding-top: 10px;
   overflow: hidden;
@@ -267,16 +267,6 @@
   min-width: 0;
   height: 100%;
   gap: 4px;
-}
-
-.bar-value {
-  position: absolute;
-  left: 50%;
-  z-index: 1;
-  color: #c4c9d2;
-  font-size: 10px;
-  line-height: 14px;
-  transform: translateX(-50%);
 }
 
 .bar-area {
@@ -298,7 +288,7 @@
 
 .bar-label {
   color: #a0a6b2;
-  font-size: 9px;
+  font-size: 10px;
   white-space: nowrap;
 }
 
