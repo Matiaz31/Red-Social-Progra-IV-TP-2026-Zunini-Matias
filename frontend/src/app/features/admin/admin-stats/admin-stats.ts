@@ -70,6 +70,10 @@ export class AdminStats implements OnInit {
     }
   }
 
+  get usersMax(): number {
+    return Math.max(1, ...(this.data?.usersByDate.map(item => item.total) ?? []));
+  }
+
   private buildBars(items: StatItem[]): { date: string; total: number; height: number }[] {
     const interval = this.selectedDays === 30 ? 7 : this.selectedDays === 90 ? 15 : 1;
     const groups: { date: string; total: number }[] = [];
@@ -110,9 +114,7 @@ export class AdminStats implements OnInit {
   }
 
   shouldShowBarLabel(index: number, bars: StatItem[]): boolean {
-    const day = Number(bars[index]?.date.slice(8, 10));
-    const interval = bars.length > 31 ? 10 : 5;
-    return index === 0 || index === bars.length - 1 || day === 1 || day % interval === 0;
+    return index >= 0 && index < bars.length;
   }
 
   formatBarDate(date: string): string {
