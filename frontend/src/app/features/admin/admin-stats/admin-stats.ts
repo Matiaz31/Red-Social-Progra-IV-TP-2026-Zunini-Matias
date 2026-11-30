@@ -104,6 +104,15 @@ export class AdminStats implements OnInit {
     }).join(' ');
   }
 
+  shouldShowBarLabel(index: number, total: number): boolean {
+    const interval = Math.max(1, Math.ceil(total / 7));
+    return index === 0 || index === total - 1 || index % interval === 0;
+  }
+
+  formatBarDate(date: string): string {
+    return date.slice(8, 10) + '/' + date.slice(5, 7);
+  }
+
   get activePostsPercentage(): number {
     const total = this.data?.summary.totalPosts ?? 0;
     if (total === 0) return 0;
