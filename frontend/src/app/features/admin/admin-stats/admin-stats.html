@@ -126,8 +126,6 @@
             <div class="bar-chart">
               @for (bar of postsBars; track bar.date; let i = $index) {
                 <div class="bar-column">
-                  @if (bar.total > 0) {
-                    }
                   <div class="bar-area">
                     @if (bar.total > 0) {
                       <span class="bar-value" [style.bottom.%]="bar.height + 2">{{ bar.total }}</span>
@@ -247,8 +245,6 @@
             <div class="bar-chart">
               @for (bar of likesBars; track bar.date; let i = $index) {
                 <div class="bar-column">
-                  @if (bar.total > 0) {
-                    }
                   <div class="bar-area">
                     @if (bar.total > 0) {
                       <span class="bar-value" [style.bottom.%]="bar.height + 2">{{ bar.total }}</span>
