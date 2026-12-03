@@ -9,7 +9,7 @@ interface CollectionPost {
   savedAt?: string;
   sharedAt?: string;
   sharedBy?: { _id: string; username: string; profileImage?: string };
-  post: any;
+  post: Post;
 }
 
 @Component({
@@ -51,6 +51,7 @@ export class PostCollections implements OnInit {
       likes: raw.likes ?? [],
       likesCount: raw.likesCount ?? raw.likes?.length ?? 0,
       comments: raw.comments ?? [],
+      isSaved: this.isShared ? (raw.isSaved ?? false) : true,
     } as Post;
   }
 
