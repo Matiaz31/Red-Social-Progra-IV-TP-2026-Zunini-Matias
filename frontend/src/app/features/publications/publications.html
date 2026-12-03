@@ -1,7 +1,6 @@
 <main class="publications-page">
   <div class="app-layout">
 
-    <!-- Menú lateral -->
     <aside
       class="left-sidebar expanded"
       [class.expanded]="isSidebarExpanded"
@@ -19,6 +18,16 @@
           <span class="side-label">Publicaciones</span>
         </a>
 
+        <a class="side-link" routerLink="/saved">
+          <span class="side-icon">☆</span>
+          <span class="side-label">Guardados</span>
+        </a>
+
+        <a class="side-link" routerLink="/shared">
+          <span class="side-icon">↗</span>
+          <span class="side-label">Compartidos</span>
+        </a>
+
         <a class="side-link" routerLink="/profile">
           <span class="side-icon">◎</span>
           <span class="side-label">Mi perfil</span>
@@ -27,10 +36,17 @@
 
       <div class="sidebar-footer">
         <div class="user-info">
-          <div class="user-avatar">U</div>
+          <div class="user-avatar">
+            {{ currentUser?.firstName?.charAt(0) || 'U' }}
+          </div>
+
           <div class="user-details">
-            <span class="user-name">Usuario</span>
-            <span class="user-handle">@usuario</span>
+            <span class="user-name">
+              {{ currentUser?.firstName || 'Usuario' }}
+            </span>
+            <span class="user-handle">
+              {{ currentUser?.username ? '@' + currentUser.username : '@usuario' }}
+            </span>
           </div>
         </div>
 
@@ -46,31 +62,97 @@
       </div>
     </aside>
 
-    <!-- Contenido principal -->
     <div class="main-area">
-
       <section class="publications-layout">
 
-        <!-- Feed -->
         <section class="feed">
           <div class="section-heading">
             <div>
               <h2>Publicaciones</h2>
               <p>Lo que está pasando en la comunidad.</p>
             </div>
+
+            <div class="heading-actions">
+              <button type="button" class="create-post-button" (click)="openCreateModal()">
+                <span>＋</span> Crear publicación
+              </button>
+              <div class="sort-control">
+                <label for="sortBy">Ordenar por:</label>
+
+              <select
+                id="sortBy"
+                [value]="sortBy"
+                (change)="changeSort($any($event.target).value)"
+              >
+                <option value="date">Más recientes</option>
+                <option value="likes">Más populares</option>
+                <option value="saves">Más guardadas</option>
+                <option value="shares">Más compartidas</option>
+              </select>
+              </div>
+            </div>
           </div>
 
-          <div class="empty-state">
-            <div class="empty-icon">✦</div>
-            <h3>¡Tu comunidad te espera!</h3>
-            <p>
-              Todavía no hay publicaciones para mostrar.
-              Volvé más tarde para descubrir novedades.
-            </p>
-          </div>
+          @if (successMessage) {
+            <div class="success-toast" role="status">
+              <span>✓</span>
+              {{ successMessage }}
+            </div>
+          }
+
+          @if (loading && posts.length === 0) {
+            <div class="empty-state">
+              <h3>Cargando publicaciones...</h3>
+              <p>Estamos buscando las últimas novedades.</p>
+            </div>
+          } @else if (errorMessage && posts.length === 0) {
+            <div class="empty-state">
+              <h3>No pudimos cargar las publicaciones</h3>
+              <p>{{ errorMessage }}</p>
+              <button type="button" (click)="loadPosts(true)">
+                Reintentar
+              </button>
+            </div>
+          } @else if (posts.length === 0) {
+            <div class="empty-state">
+              <div class="empty-icon">✦</div>
+              <h3>¡Tu comunidad te espera!</h3>
+              <p>
+                Todavía no hay publicaciones para mostrar.
+                Volvé más tarde para descubrir novedades.
+              </p>
+            </div>
+          } @else {
+            <div class="posts-list">
+              @for (post of posts; track post._id) {
+                <app-post-card
+                  [post]="post"
+                  (deleted)="onPostDeleted($event)"
+                />
+              }
+            </div>
+
+            @if (loadingMore) {
+              <div class="feed-status" role="status">
+                Cargando más publicaciones...
+              </div>
+            }
+
+            @if (loadMoreError) {
+              <div class="feed-status feed-error" role="alert">
+                <span>{{ loadMoreError }}</span>
+                <button type="button" (click)="loadPosts()">Reintentar</button>
+              </div>
+            }
+
+            @if (!hasMore && posts.length > 0) {
+              <div class="feed-status">
+                Llegaste al final de las publicaciones.
+              </div>
+            }
+          }
         </section>
 
-        <!-- Panel de tendencias -->
         <aside class="trending-sidebar">
           <div class="trending-card">
             <h3>Explorar tendencias</h3>
@@ -115,4 +197,45 @@
       </section>
     </div>
   </div>
+  @if (showCreateModal) {
+    <div class="create-modal-overlay">
+      <section class="create-modal" role="dialog" aria-modal="true" aria-labelledby="create-post-title">
+        <div class="create-modal-header">
+          <div>
+            <h2 id="create-post-title">Crear publicación</h2>
+            <p>Compartí algo nuevo con la comunidad.</p>
+          </div>
+          <button type="button" class="close-modal-button" aria-label="Cerrar" [disabled]="creatingPost" (click)="closeCreateModal()">×</button>
+        </div>
+
+        <form class="create-post-form" (submit)="$event.preventDefault(); createPost(postTitle.value, postMessage.value)">
+          <label for="postTitle">Título</label>
+          <input #postTitle id="postTitle" type="text" maxlength="100" placeholder="Dale un título a tu publicación" required />
+
+          <label for="postMessage">Mensaje</label>
+          <textarea #postMessage id="postMessage" rows="5" maxlength="2000" placeholder="¿Qué querés compartir?" required></textarea>
+
+          <label for="postImage">Imagen (opcional)</label>
+          <input id="postImage" type="file" accept="image/*" (change)="onImageSelected($event)" />
+          <small class="image-hint">Formatos de imagen. Tamaño máximo: 5 MB.</small>
+          @if (selectedImage) {
+            <small class="selected-image">Imagen seleccionada: {{ selectedImage.name }}</small>
+          }
+          @if (imageError) {
+            <p class="create-error" role="alert">{{ imageError }}</p>
+          }
+          @if (createError) {
+            <p class="create-error" role="alert">{{ createError }}</p>
+          }
+
+          <div class="create-modal-actions">
+            <button type="button" class="cancel-create-button" [disabled]="creatingPost" (click)="closeCreateModal()">Cancelar</button>
+            <button type="submit" class="submit-create-button" [disabled]="creatingPost || !!imageError">
+              {{ creatingPost ? 'Publicando...' : 'Publicar' }}
+            </button>
+          </div>
+        </form>
+      </section>
+    </div>
+  }
 </main>

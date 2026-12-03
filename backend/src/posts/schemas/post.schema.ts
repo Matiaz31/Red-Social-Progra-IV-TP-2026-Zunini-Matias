@@ -18,6 +18,12 @@ export class Post {
   @Prop({ default: '' })
   image: string;
 
+  @Prop({
+    type: [{ type: Types.ObjectId, ref: User.name }],
+    default: [],
+  })
+  likes: Types.ObjectId[];
+
   @Prop({ default: true })
   isActive: boolean;
 }

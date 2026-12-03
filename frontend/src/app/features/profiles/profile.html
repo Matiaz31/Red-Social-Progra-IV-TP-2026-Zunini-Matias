@@ -19,7 +19,7 @@
           <span class="side-label">Publicaciones</span>
         </a>
 
-        <a class="side-link active" routerLink="/profile">
+        <a class="side-link" [class.active]="isOwnProfile" routerLink="/profile">
           <span class="side-icon">◎</span>
           <span class="side-label">Mi perfil</span>
         </a>
@@ -55,8 +55,8 @@
         <section class="profile-content">
 
           <div class="section-heading">
-            <h2>Mi perfil</h2>
-            <p>Tu información personal en Social.</p>
+            <h2>{{ isOwnProfile ? 'Mi perfil' : 'Perfil de usuario' }}</h2>
+            <p>{{ isOwnProfile ? 'Tu información personal en Social.' : 'Conocé más sobre esta persona en Social.' }}</p>
           </div>
 
           <div class="profile-card">
@@ -64,53 +64,126 @@
             <div class="profile-cover"></div>
 
             <div class="profile-information">
-              <div class="profile-avatar">U</div>
+              <div class="profile-avatar">
+                @if (profileUser?.profileImage) {
+                  <img
+                    [src]="profileUser?.profileImage"
+                    alt="Foto de perfil"
+                  />
+                } @else {
+                  {{ profileUser?.firstName?.charAt(0) }}
+                }
+              </div>
 
               <div class="profile-name">
-                <h1>Usuario Ejemplo</h1>
-                <span>@usuario</span>
+                <h1>{{ profileUser?.firstName }} {{ profileUser?.lastName }}</h1>
+                <span>@{{ profileUser?.username }}</span>
               </div>
 
               <p class="profile-description">
-                ¡Hola! Este es mi espacio personal en Social.
+                {{ profileUser?.description || (isOwnProfile ? 'Todavía no agregaste una descripción.' : 'Este usuario todavía no agregó una descripción.') }}
               </p>
             </div>
 
           </div>
 
-          <section class="personal-information">
-            <h3>Información personal</h3>
-
-            <div class="information-grid">
-
-              <div class="information-item">
-                <span>Nombre</span>
-                <strong>Usuario</strong>
+          @if (isOwnProfile) {
+            <section class="personal-information">
+              <h3>Información personal</h3>
+  
+              <div class="information-grid">
+  
+                <div class="information-item">
+                  <span>Nombre</span>
+                  <strong>{{ currentUser?.firstName }}</strong>
+                </div>
+  
+                <div class="information-item">
+                  <span>Apellido</span>
+                  <strong>{{ currentUser?.lastName }}</strong>
+                </div>
+  
+                <div class="information-item">
+                  <span>Nombre de usuario</span>
+                  <strong>@{{ currentUser?.username }}</strong>
+                </div>
+  
+                <div class="information-item">
+                  <span>Correo electrónico</span>
+                  <strong>{{ currentUser?.email }}</strong>
+                </div>
+  
+                <div class="information-item">
+                  <span>Fecha de nacimiento</span>
+                  <strong>{{ currentUser?.birthDate | date:'dd/MM/yyyy' }}</strong>
+                </div>
+  
               </div>
-
-              <div class="information-item">
-                <span>Apellido</span>
-                <strong>Ejemplo</strong>
-              </div>
-
-              <div class="information-item">
-                <span>Nombre de usuario</span>
-                <strong>@usuario</strong>
-              </div>
-
-              <div class="information-item">
-                <span>Correo electrónico</span>
-                <strong>usuario@email.com</strong>
-              </div>
-
-              <div class="information-item">
-                <span>Fecha de nacimiento</span>
-                <strong>15/05/2000</strong>
-              </div>
-
+            </section>
+  
+          }
+          <section class="my-publications">
+            <div class="section-heading">
+              <h2>{{ isOwnProfile ? 'Mis publicaciones' : 'Publicaciones recientes' }}</h2>
+              <p>{{ isOwnProfile ? 'Estas son tus últimas 3 publicaciones.' : 'Las últimas 3 publicaciones de este usuario.' }}</p>
             </div>
-          </section>
 
+            @if (loadingProfile) {
+              <p>Cargando perfil...</p>
+            } @else if (profileError) {
+              <p>{{ profileError }}</p>
+            } @else if (loadingPosts) {
+              <p>Cargando publicaciones...</p>
+            } @else if (posts.length === 0) {
+              <div class="empty-publications">
+                <div class="empty-publications-icon">
+                  <span>✎</span>
+                </div>
+
+                <h3>Todavía no hay publicaciones</h3>
+
+                <p>
+                  Cuando compartas algo, tus publicaciones más recientes
+                  aparecerán acá.
+                </p>
+
+              </div>
+            } @else {
+              <div class="publications-list">
+                @for (post of posts; track post._id) {
+                  <div class="profile-post">
+                    <app-post-card [post]="post" />
+
+                    <section class="post-comments">
+                      <h4>Comentarios</h4>
+
+                      @if (post.comments?.length) {
+                        @for (comment of post.comments; track comment._id) {
+                          <div class="comment-item">
+                            <div class="comment-header">
+                              <strong>@{{ comment.userId.username }}</strong>
+
+                              <span>
+                                {{ comment.createdAt | date:'dd/MM/yyyy HH:mm' }}
+                              </span>
+                            </div>
+
+                            <p>{{ comment.message }}</p>
+
+                            @if (comment.modified) {
+                              <small>Modificado</small>
+                            }
+                          </div>
+                        }
+                      } @else {
+                        <p class="no-comments">Todavía no hay comentarios.</p>
+                      }
+                    </section>
+                  </div>
+                }
+              </div>
+            }
+          </section>
         </section>
 
         <!-- Panel lateral -->

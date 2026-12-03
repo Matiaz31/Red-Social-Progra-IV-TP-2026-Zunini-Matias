@@ -1,0 +1,178 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  color: #e4e7ec;
+}
+
+.admin-dashboard {
+  width: min(1100px, 100%);
+  margin: 0 auto;
+  padding: 42px 28px;
+}
+
+.dashboard-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 42px;
+
+  h1 {
+    margin: 8px 0;
+    font-size: 30px;
+    font-weight: 700;
+  }
+
+  p {
+    margin: 0;
+    color: #a0a6b2;
+  }
+}
+
+.eyebrow {
+  color: #a99bd5;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.back-link {
+  color: #c2b5ed;
+  font-size: 14px;
+  text-decoration: none;
+
+  &:hover {
+    color: #fff;
+    text-decoration: underline;
+  }
+}
+
+.dashboard-section {
+  padding: 28px;
+  background: #171c26;
+  border: 1px solid #2a303b;
+  border-radius: 14px;
+}
+
+.section-heading {
+  margin-bottom: 24px;
+
+  h2 {
+    margin: 0 0 7px;
+    font-size: 21px;
+  }
+
+  p {
+    margin: 0;
+    color: #a0a6b2;
+    font-size: 14px;
+  }
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.dashboard-card {
+  display: flex;
+  min-height: 170px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+  padding: 22px;
+  color: inherit;
+  background: #11151d;
+  border: 1px solid #2a303b;
+  border-radius: 10px;
+  text-decoration: none;
+}
+
+.active-card {
+  transition: border-color 150ms ease, transform 150ms ease;
+
+  &:hover {
+    border-color: #8979bd;
+    transform: translateY(-2px);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #a99bd5;
+    outline-offset: 3px;
+  }
+}
+
+.pending-card {
+  opacity: 0.72;
+}
+
+.card-icon {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  color: #c2b5ed;
+  background: rgb(137 121 189 / 15%);
+  border-radius: 9px;
+  font-size: 21px;
+}
+
+.card-content {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+
+  strong {
+    font-size: 16px;
+  }
+
+  > span {
+    color: #a0a6b2;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+}
+
+.card-action {
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
+  color: #c2b5ed;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.coming-soon {
+  margin-top: auto;
+  padding: 5px 9px;
+  color: #a0a6b2;
+  background: #252c38;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+@media (max-width: 650px) {
+  .admin-dashboard {
+    padding: 28px 16px;
+  }
+
+  .dashboard-header {
+    align-items: flex-start;
+    flex-direction: column;
+    margin-bottom: 28px;
+
+    h1 {
+      font-size: 25px;
+    }
+  }
+
+  .dashboard-section {
+    padding: 20px;
+  }
+
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -26,30 +26,7 @@ El proyecto está desarrollado utilizando una arquitectura frontend y backend, c
 - MongoDB Atlas
 - Cloudinary (almacenamiento de imágenes)
 
-## Funcionalidades
-
-### Sprint 1
-- Registro de usuarios.
-- Inicio de sesión.
-- Validación de datos.
-- Autenticación mediante JWT.
-- Gestión de contraseñas con hash.
-- Carga de imágenes de perfil.
-
-## Estructura del proyecto
-
-```text
-Red-Social/
-├── backend/
-│   ├── src/
-│   └── ...
-├── frontend/
-│   ├── src/
-│   └── ...
-└── README.md
-```
-
-## Integrantes
+## Integrante
 
 - Nombre y apellido: Zunini matias
 - Legajo: 115728

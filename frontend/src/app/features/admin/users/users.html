@@ -1,0 +1,230 @@
+<section class="users-container">
+  <header class="users-header">
+    <div>
+      <h1>Gestión de usuarios</h1>
+      <p>Administrá las cuentas registradas en la plataforma.</p>
+    </div>
+
+    <div class="header-actions">
+      <a class="secondary-button" routerLink="/admin">
+        Volver al panel
+      </a>
+      <button
+        type="button"
+        class="secondary-button"
+        (click)="loadUsers()"
+        [disabled]="loading"
+      >
+        Actualizar
+      </button>
+    </div>
+  </header>
+
+  @if (errorMessage) {
+    <p class="form-message error-message">{{ errorMessage }}</p>
+  }
+
+  @if (successMessage) {
+    <p class="form-message success-message">{{ successMessage }}</p>
+  }
+
+  <section class="user-form-card">
+    <div class="section-heading">
+      <div>
+        <span class="section-eyebrow">ADMINISTRACIÓN</span>
+        <h2>{{ editingUserId ? 'Editar usuario' : 'Crear usuario' }}</h2>
+        @if (editingUserId) {
+          <p class="edit-mode-notice">
+            <strong>Modo edición:</strong> Estás modificando la cuenta de
+            <strong>{{ editingUserName }}</strong>. Guardá los cambios o cancelá
+            para salir de este modo.
+          </p>
+        } @else {
+          <p>Completá los datos para registrar una nueva cuenta.</p>
+        }
+      </div>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="submitForm()">
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="firstName">Nombre</label>
+          <input id="firstName" type="text" formControlName="firstName"
+            placeholder="Nombre">
+        </div>
+
+        <div class="form-group">
+          <label for="lastName">Apellido</label>
+          <input id="lastName" type="text" formControlName="lastName"
+            placeholder="Apellido">
+        </div>
+
+        <div class="form-group">
+          <label for="email">Correo electrónico</label>
+          <input id="email" type="email" formControlName="email"
+            placeholder="nombre@ejemplo.com">
+        </div>
+
+        <div class="form-group">
+          <label for="username">Nombre de usuario</label>
+          <input id="username" type="text" formControlName="username"
+            placeholder="Nombre de usuario">
+        </div>
+
+        <div class="form-group">
+          <label for="password">
+            Contraseña {{ editingUserId ? '(opcional)' : '' }}
+          </label>
+          <input id="password" type="password" formControlName="password"
+            [placeholder]="editingUserId ? 'Dejar vacío para mantener la actual' : 'Mínimo 8 caracteres'">
+          <small>
+            {{ editingUserId
+              ? 'Completala solo si querés cambiarla. Debe tener 8 caracteres, una mayúscula y un número.'
+              : 'Al menos 8 caracteres, una mayúscula y un número.' }}
+          </small>
+        </div>
+
+        <div class="form-group">
+          <label for="birthDate">Fecha de nacimiento</label>
+          <input id="birthDate" type="date" formControlName="birthDate">
+        </div>
+
+        <div class="form-group">
+          <label for="role">Rol</label>
+          <select id="role" formControlName="role">
+            <option value="usuario">Usuario</option>
+            <option value="administrador">Administrador</option>
+          </select>
+        </div>
+
+        <div class="form-group full-width">
+          <label for="description">Descripción</label>
+          <textarea id="description" rows="3" formControlName="description"
+            placeholder="Contanos algo sobre el usuario..."></textarea>
+          <small>Máximo 300 caracteres.</small>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        @if (editingUserId) {
+          <button type="button" class="secondary-button"
+            (click)="cancelEdit()" [disabled]="isSubmitting">
+            Cancelar
+          </button>
+        }
+        <button type="submit" class="primary-button"
+          [disabled]="form.invalid || isSubmitting">
+          @if (isSubmitting) {
+            Guardando...
+          } @else {
+            {{ editingUserId ? 'Guardar cambios' : 'Crear usuario' }}
+          }
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <section class="users-list-section">
+    <div class="section-heading">
+      <div>
+        <span class="section-eyebrow">CUENTAS REGISTRADAS</span>
+        <h2>Usuarios</h2>
+      </div>
+    </div>
+
+    @if (loading) {
+      <p class="status-message">Cargando usuarios...</p>
+    } @else if (error) {
+      <p class="status-message error-message">{{ error }}</p>
+      <button type="button" class="secondary-button" (click)="loadUsers()">
+        Reintentar
+      </button>
+    } @else {
+      <div class="users-table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Nombre</th>
+              <th>Usuario</th>
+              <th>Correo</th>
+              <th>Rol</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (user of users; track user._id) {
+              <tr>
+                <td>{{ user.firstName }} {{ user.lastName }}</td>
+                <td>{{ user.username }}</td>
+                <td>{{ user.email }}</td>
+                <td><span class="role-label">{{ user.role }}</span></td>
+                <td>
+                  <span class="status-label" [class.inactive]="!user.isActive">
+                    {{ user.isActive ? 'Activo' : 'Desactivado' }}
+                  </span>
+                </td>
+                <td>
+                  <div class="row-actions">
+                    <button type="button" class="table-button edit-button"
+                      (click)="editUser(user)">
+                      Editar
+                    </button>
+                    @if (user.isActive) {
+                      <button type="button" class="table-button deactivate-button"
+                        (click)="requestStatusChange(user, false)">
+                        Desactivar
+                      </button>
+                    } @else {
+                      <button type="button" class="table-button activate-button"
+                        (click)="requestStatusChange(user, true)">
+                        Reactivar
+                      </button>
+                    }
+                  </div>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="6" class="empty-message">
+                  No hay usuarios registrados.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+
+  @if (pendingStatusChange) {
+    <div class="modal-backdrop" (click)="cancelStatusChange()">
+      <section class="confirmation-modal" role="dialog" aria-modal="true"
+        aria-labelledby="confirmation-title" (click)="$event.stopPropagation()">
+        <h2 id="confirmation-title">
+          {{ pendingStatusChange.activate ? 'Reactivar usuario' : 'Desactivar usuario' }}
+        </h2>
+        <p>
+          ¿Estás seguro de que querés
+          {{ pendingStatusChange.activate ? 'reactivar' : 'desactivar' }}
+          la cuenta de <strong>{{ pendingStatusChange.user.firstName }}
+          {{ pendingStatusChange.user.lastName }}</strong>?
+        </p>
+        <div class="modal-actions">
+          <button type="button" class="secondary-button"
+            (click)="cancelStatusChange()" [disabled]="isSubmitting">
+            Cancelar
+          </button>
+          <button type="button"
+            [class.activate-button]="pendingStatusChange.activate"
+            [class.deactivate-button]="!pendingStatusChange.activate"
+            class="modal-confirm-button"
+            (click)="confirmStatusChange()" [disabled]="isSubmitting">
+            {{ isSubmitting ? 'Procesando...' : (pendingStatusChange.activate ? 'Reactivar' : 'Desactivar') }}
+          </button>
+        </div>
+      </section>
+    </div>
+  }
+</section>

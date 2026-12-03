@@ -1,0 +1,150 @@
+<article class="post-card">
+  <div class="post-header">
+    <a class="post-avatar" [routerLink]="['/profile', post.userId]" aria-label="Ver perfil del autor">
+      @if (post.authorProfileImage) {
+        <img [src]="post.authorProfileImage" alt="Foto del autor" />
+      } @else {
+        {{ post.authorUsername.charAt(0).toUpperCase() }}
+      }
+    </a>
+
+    <div class="post-author">
+      <strong><a [routerLink]="['/profile', post.userId]">{{ post.authorUsername }}</a></strong>
+      <small>{{ post.createdAt | date:'dd/MM/yyyy HH:mm' }}</small>
+    </div>
+  </div>
+
+  <div class="post-content">
+    <h3>{{ post.title }}</h3>
+
+    @if (post.image) {
+      <img class="post-image" [src]="post.image" [alt]="'Imagen de la publicación: ' + post.title" />
+    }
+
+    <p class="post-author-username">@{{ post.authorUsername }}:</p>
+    <p>{{ post.message }}</p>
+  </div>
+
+  <div class="post-footer">
+    <div class="post-interactions">
+      <button
+        type="button"
+        class="like-button"
+        [class.liked]="hasLiked"
+        [disabled]="loadingLike"
+        (click)="toggleLike()"
+      >
+        <span>♥</span>
+        {{ post.likesCount }} likes
+      </button>
+
+      <button
+        type="button"
+        class="save-button"
+        [class.saved]="post.isSaved"
+        [disabled]="loadingSave"
+        (click)="toggleSave()"
+      >
+        <span>{{ post.isSaved ? '★' : '☆' }}</span>
+        {{ loadingSave ? 'Actualizando...' : (post.isSaved ? 'Guardada' : 'Guardar') }}
+      </button>
+
+      <button type="button" class="share-button" (click)="openShareModal()">
+        <span>↗</span>
+        Compartir
+      </button>
+    </div>
+
+    @if (saveMessage) {
+      <small class="save-feedback" role="status">{{ saveMessage }}</small>
+    }
+
+    @if (isOwner) {
+      <div class="post-actions">
+        <button
+          type="button"
+          class="actions-button"
+          aria-label="Opciones de publicación"
+          (click)="showActions = !showActions"
+        >
+          ⋮
+        </button>
+
+        @if (showActions) {
+          <div class="actions-menu">
+            <button
+              type="button"
+              class="delete-button"
+              [disabled]="loadingDelete"
+              (click)="openDeleteModal()"
+            >
+              {{ loadingDelete ? 'Eliminando...' : 'Eliminar publicación' }}
+            </button>
+          </div>
+        }
+      </div>
+    }
+  </div>
+
+  @if (showShareModal) {
+    <div class="modal-overlay" (click)="closeShareModal()">
+      <section class="share-modal" role="dialog" aria-modal="true" aria-labelledby="share-modal-title" (click)="$event.stopPropagation()">
+        <div class="share-modal-header">
+          <div>
+            <h3 id="share-modal-title">Compartir publicación</h3>
+            <p>Elegí a la persona con quien querés compartirla.</p>
+          </div>
+          <button type="button" class="close-modal-button" aria-label="Cerrar" [disabled]="sharingPost" (click)="closeShareModal()">×</button>
+        </div>
+
+        @if (loadingShareUsers) {
+          <p class="share-status">Cargando usuarios...</p>
+        } @else if (shareUsers.length === 0 && !shareError) {
+          <p class="share-status">No hay otros usuarios disponibles para compartir.</p>
+        } @else {
+          <label class="share-label" for="shareRecipient">Destinatario</label>
+          <select id="shareRecipient" [(ngModel)]="selectedRecipientId" name="shareRecipient">
+            <option value="">Seleccioná un usuario</option>
+            @for (user of shareUsers; track user._id) {
+              <option [value]="user._id">{{ user.firstName }} {{ user.lastName }} (@{{ user.username }})</option>
+            }
+          </select>
+        }
+
+        @if (shareError) {
+          <p class="share-error" role="alert">{{ shareError }}</p>
+        }
+        @if (shareSuccess) {
+          <p class="share-success" role="status">{{ shareSuccess }}</p>
+        }
+
+        <div class="modal-actions">
+          <button type="button" class="cancel-button" [disabled]="sharingPost" (click)="closeShareModal()">Cerrar</button>
+          <button
+            type="button"
+            class="confirm-share-button"
+            [disabled]="loadingShareUsers || sharingPost || !selectedRecipientId || !!shareSuccess"
+            (click)="sharePost()"
+          >
+            {{ sharingPost ? 'Compartiendo...' : 'Compartir' }}
+          </button>
+        </div>
+      </section>
+    </div>
+  }
+
+  @if (showDeleteModal) {
+    <div class="modal-overlay">
+      <div class="delete-modal" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+        <h3 id="delete-modal-title">¿Eliminar publicación?</h3>
+        <p>Esta acción no se puede deshacer. ¿Estás seguro de que querés eliminar esta publicación?</p>
+        <div class="modal-actions">
+          <button type="button" class="cancel-button" [disabled]="loadingDelete" (click)="closeDeleteModal()">Cancelar</button>
+          <button type="button" class="confirm-delete-button" [disabled]="loadingDelete" (click)="deletePost()">
+            {{ loadingDelete ? 'Eliminando...' : 'Eliminar' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</article>

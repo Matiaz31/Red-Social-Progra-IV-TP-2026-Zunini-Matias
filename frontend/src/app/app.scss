@@ -1,0 +1,124 @@
+.loading-container {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  background-color: #0b0d12;
+  color: #e4e7ec;
+  font-family: 'Inter', sans-serif;
+}
+
+.spinner {
+  width: 42px;
+  height: 42px;
+  border: 4px solid #2a303b;
+  border-top-color: #8979bd;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.7);
+}
+
+.session-modal {
+  width: 100%;
+  max-width: 420px;
+  padding: 28px;
+  border: 1px solid #2a303b;
+  border-radius: 14px;
+  background: #171c26;
+  color: #e4e7ec;
+  font-family: 'Inter', sans-serif;
+}
+
+.session-modal h2 {
+  margin-top: 0;
+  font-family: 'Exo 2', sans-serif;
+}
+
+.session-modal p {
+  color: #aab0bc;
+  line-height: 1.5;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.modal-actions button {
+  padding: 10px 16px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font: inherit;
+}
+
+.btn-primary {
+  background: #8979bd;
+  color: #fff;
+}
+
+.btn-secondary {
+  background: #2a303b;
+  color: #e4e7ec;
+}
+
+
+.global-admin-link {
+  position: fixed;
+  top: 18px;
+  right: 22px;
+  z-index: 900;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  color: #e4e7ec;
+  background: #252c38;
+  border: 1px solid #8979bd;
+  border-radius: 9px;
+  font: 600 13px 'Inter', sans-serif;
+  text-decoration: none;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 20%);
+  transition: background 150ms ease, border-color 150ms ease;
+
+  &:hover {
+    background: #303949;
+    border-color: #a99bd5;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #a99bd5;
+    outline-offset: 3px;
+  }
+}
+
+@media (max-width: 600px) {
+  .global-admin-link {
+    top: 10px;
+    right: 10px;
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+}

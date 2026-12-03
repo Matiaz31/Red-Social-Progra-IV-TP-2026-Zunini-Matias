@@ -1,1 +1,44 @@
-<router-outlet />
+@if (isLoading()) {
+  <div class="loading-container">
+    <div class="spinner"></div>
+    <p>Verificando sesión...</p>
+  </div>
+} @else {
+  <router-outlet />
+
+  @if (authService.getCurrentUser()?.role === 'administrador') {
+    <a class="global-admin-link" routerLink="/admin">
+      <span aria-hidden="true">⚙</span>
+      Administración
+    </a>
+  }
+
+  @if (authService.showRefreshModal()) {
+    <div class="modal-overlay">
+      <div class="session-modal">
+        <h2>Tu sesión está por vencer</h2>
+
+        <p>
+          Tu sesión vence en 5 minutos.
+          ¿Querés extenderla?
+        </p>
+
+        <div class="modal-actions">
+          <button
+            class="btn-secondary"
+            (click)="authService.dismissRefreshModal()"
+          >
+            No, gracias
+          </button>
+
+          <button
+            class="btn-primary"
+            (click)="authService.renewSession()"
+          >
+            Extender sesión
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+}

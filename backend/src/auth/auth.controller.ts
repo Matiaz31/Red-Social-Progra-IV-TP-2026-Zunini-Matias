@@ -6,6 +6,7 @@ import {
   UploadedFile,
   UseInterceptors,
   BadRequestException,
+  Headers,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { AuthService } from './auth.service';
@@ -49,5 +50,27 @@ export class AuthController {
       loginDto.identifier,
       loginDto.password,
     );
+  }
+
+  @HttpCode(200)
+  @Post('autorizar')
+  authorize(@Headers('authorization') authorization: string) {
+    if (!authorization || !authorization.startsWith('Bearer ')) {
+      throw new BadRequestException('Token de autenticación requerido');
+    }
+
+    const token = authorization.substring(7);
+    return this.authService.authorize(token);
+  }
+  
+  @HttpCode(200)
+  @Post('refrescar')
+  refresh(@Headers('authorization') authorization: string) {
+    if (!authorization || !authorization.startsWith('Bearer ')) {
+      throw new BadRequestException('Token de autenticación requerido');
+    }
+
+    const token = authorization.substring(7);
+    return this.authService.refresh(token);
   }
 }
