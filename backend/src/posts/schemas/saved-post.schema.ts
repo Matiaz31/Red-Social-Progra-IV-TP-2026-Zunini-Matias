@@ -3,8 +3,9 @@ import { HydratedDocument, Types } from 'mongoose';
 import { User } from '../../users/schemas/user.schema';
 import { Post } from './post.schema';
 
-export type SavedPostDocument = HydratedDocument<SavedPost>;
-
+export type SavedPostDocument = HydratedDocument<
+  SavedPost & { createdAt: Date; updatedAt: Date }
+>;
 @Schema({ timestamps: true })
 export class SavedPost {
   @Prop({ type: Types.ObjectId, ref: User.name, required: true })

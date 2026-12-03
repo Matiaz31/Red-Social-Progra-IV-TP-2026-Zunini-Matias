@@ -3,7 +3,9 @@ import { HydratedDocument, Types } from 'mongoose';
 import { User } from '../../users/schemas/user.schema';
 import { Post } from './post.schema';
 
-export type SharedPostDocument = HydratedDocument<SharedPost>;
+export type SharedPostDocument = HydratedDocument<
+  SharedPost & { createdAt: Date; updatedAt: Date }
+>;
 
 @Schema({ timestamps: true })
 export class SharedPost {
