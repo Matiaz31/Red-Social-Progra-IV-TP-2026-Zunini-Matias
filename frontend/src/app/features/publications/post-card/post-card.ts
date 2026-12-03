@@ -7,6 +7,7 @@ import {
   ChangeDetectorRef,
 } from '@angular/core';
 import { DatePipe } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { Post, PostsService } from '../../../core/service/posts';
@@ -22,7 +23,7 @@ interface ShareUser {
 
 @Component({
   selector: 'app-post-card',
-  imports: [DatePipe, RouterLink],
+  imports: [DatePipe, RouterLink, FormsModule],
   templateUrl: './post-card.html',
   styleUrl: './post-card.scss',
 })
