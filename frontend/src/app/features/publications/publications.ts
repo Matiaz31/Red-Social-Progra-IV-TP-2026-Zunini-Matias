@@ -30,7 +30,7 @@ export class Publications implements OnInit, OnDestroy {
   errorMessage = '';
   loadMoreError = '';
 
-  sortBy: 'date' | 'likes' = 'date';
+  sortBy: 'date' | 'likes' | 'saves' | 'shares' = 'date';
   offset = 0;
   limit = 10;
   total = 0;
@@ -184,7 +184,7 @@ export class Publications implements OnInit, OnDestroy {
       });
   }
 
-  changeSort(sortBy: 'date' | 'likes'): void {
+  changeSort(sortBy: 'date' | 'likes' | 'saves' | 'shares'): void {
     if (this.sortBy === sortBy) return;
     this.sortBy = sortBy;
     this.loadPosts(true);
