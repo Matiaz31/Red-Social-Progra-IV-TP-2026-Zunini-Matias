@@ -19,6 +19,11 @@ export class UsersController {
     }
   }
 
+  @Get('share-options')
+  findShareOptions(@Req() request: AuthenticatedRequest) {
+    return this.usersService.findShareOptions(request.user.userId);
+  }
+
   @Get()
   findAll(@Req() request: AuthenticatedRequest) {
     this.checkAdmin(request);
