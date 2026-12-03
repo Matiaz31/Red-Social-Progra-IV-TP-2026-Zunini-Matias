@@ -179,7 +179,9 @@ export class PostCard implements OnInit {
       }),
     ).subscribe({
       next: () => {
-        this.shareSuccess = 'Publicación compartida correctamente.';
+        this.showShareModal = false;
+        this.selectedRecipientId = '';
+        this.shareSuccess = '';
         this.cdr.detectChanges();
       },
       error: (error) => {
