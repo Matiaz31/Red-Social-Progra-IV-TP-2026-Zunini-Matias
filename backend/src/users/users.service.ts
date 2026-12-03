@@ -24,6 +24,12 @@ export class UsersService {
     return this.userModel.find().select('-password').sort({ createdAt: -1 }).exec();
   }
 
+  async findShareOptions(currentUserId: string) {
+    return this.userModel.find({ _id: { $ne: new Types.ObjectId(currentUserId) }, isActive: true })
+      .select('_id firstName lastName username profileImage')
+      .sort({ username: 1 }).lean().exec();
+  }
+
   async updateById(id: string, userData: Partial<User>): Promise<UserDocument> {
     if (!Types.ObjectId.isValid(id)) {
       throw new BadRequestException('El identificador del usuario no es válido');
