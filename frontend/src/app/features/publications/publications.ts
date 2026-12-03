@@ -50,6 +50,12 @@ export class Publications implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.currentUser = this.authService.getCurrentUser();
+
+    const savedSort = sessionStorage.getItem('publicationsSortBy');
+    if (savedSort === 'date' || savedSort === 'likes' || savedSort === 'saves' || savedSort === 'shares') {
+      this.sortBy = savedSort;
+    }
+
     this.loadPosts(true);
 
     this.sidebarTimeout = setTimeout(() => {
@@ -187,6 +193,7 @@ export class Publications implements OnInit, OnDestroy {
   changeSort(sortBy: 'date' | 'likes' | 'saves' | 'shares'): void {
     if (this.sortBy === sortBy) return;
     this.sortBy = sortBy;
+    sessionStorage.setItem('publicationsSortBy', sortBy);
     this.loadPosts(true);
   }
 
