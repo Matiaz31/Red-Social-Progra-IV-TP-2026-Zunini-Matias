@@ -3,6 +3,7 @@ import { DatePipe } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AuthService, AuthUser } from '../../../core/service/auth.service';
 import { Post, PostsService } from '../../../core/service/posts';
+import { Observable } from 'rxjs';
 import { PostCard } from '../post-card/post-card';
 
 interface CollectionPost {
@@ -58,7 +59,7 @@ export class PostCollections implements OnInit {
   loadPosts(): void {
     this.loading = true;
     this.errorMessage = '';
-    const request = this.isShared
+    const request: Observable<CollectionPost[]> = this.isShared
       ? this.postsService.getSharedPosts()
       : this.postsService.getSavedPosts();
 
@@ -71,7 +72,7 @@ export class PostCollections implements OnInit {
         this.loading = false;
         this.cdr.detectChanges();
       },
-      error: (error) => {
+      error: (error: unknown) => {
         console.error('Error al cargar publicaciones de la colección:', error);
         this.errorMessage = 'No se pudieron cargar las publicaciones. Intentá nuevamente.';
         this.loading = false;
