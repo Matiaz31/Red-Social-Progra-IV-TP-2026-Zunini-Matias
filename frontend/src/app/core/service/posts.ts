@@ -13,6 +13,9 @@ export interface Post {
   image: string;
   likes: string[];
   likesCount: number;
+  savesCount?: number;
+  sharesCount?: number;
+  isSaved?: boolean;
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
@@ -58,7 +61,7 @@ export class PostsService {
   }
 
   getPosts(
-    sortBy: 'date' | 'likes' = 'date',
+    sortBy: 'date' | 'likes' | 'saves' | 'shares' = 'date',
     offset = 0,
     limit = 10,
     userId?: string,
@@ -76,6 +79,30 @@ export class PostsService {
       headers: this.getHeaders(),
       params,
     });
+  }
+
+  savePost(postId: string): Observable<unknown> {
+    return this.http.post(`${this.apiUrl}/posts/${postId}/save`, {}, { headers: this.getHeaders() });
+  }
+
+  unsavePost(postId: string): Observable<unknown> {
+    return this.http.post(`${this.apiUrl}/posts/${postId}/unsave`, {}, { headers: this.getHeaders() });
+  }
+
+  getSavedPosts(): Observable<{ savedAt: string; post: Post }[]> {
+    return this.http.get<{ savedAt: string; post: Post }[]>(`${this.apiUrl}/posts/saved`, { headers: this.getHeaders() });
+  }
+
+  sharePost(postId: string, recipientId: string): Observable<unknown> {
+    return this.http.post(`${this.apiUrl}/posts/${postId}/share`, { recipientId }, { headers: this.getHeaders() });
+  }
+
+  getSharedPosts(): Observable<{ sharedAt: string; sharedBy: { _id: string; username: string; profileImage?: string }; post: Post }[]> {
+    return this.http.get<{ sharedAt: string; sharedBy: { _id: string; username: string; profileImage?: string }; post: Post }[]>(`${this.apiUrl}/posts/shared`, { headers: this.getHeaders() });
+  }
+
+  getShareOptions(): Observable<{ _id: string; firstName: string; lastName: string; username: string; profileImage?: string }[]> {
+    return this.http.get<{ _id: string; firstName: string; lastName: string; username: string; profileImage?: string }[]>(`${this.apiUrl}/users/share-options`, { headers: this.getHeaders() });
   }
 
   createPost(title: string, message: string, image?: File): Observable<unknown> {
