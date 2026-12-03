@@ -7,6 +7,7 @@ import { Users } from './features/admin/users/users';
 import { AdminDashboard } from './features/admin/admin-dashboard/admin-dashboard';
 import { AdminPosts } from './features/admin/posts/posts';
 import { AdminStats } from './features/admin/admin-stats/admin-stats';
+import { PostCollections } from './features/publications/post-collections/post-collections';
 
 export const routes: Routes = [
   {
@@ -20,6 +21,16 @@ export const routes: Routes = [
   {
     path: 'publications',
     component: Publications,
+  },
+  {
+    path: 'saved',
+    component: PostCollections,
+    data: { collection: 'saved' },
+  },
+  {
+    path: 'shared',
+    component: PostCollections,
+    data: { collection: 'shared' },
   },
   {
     path: 'profile/:id',
