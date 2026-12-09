@@ -148,8 +148,10 @@ export class PostsService {
   }
 
   async findShared(userId: string) {
-    const records = await this.sharedPostModel.find({ recipientId: new Types.ObjectId(userId) })
-      .sort({ createdAt: -1 })
+    const records = await this.sharedPostModel.find({
+      recipientId: new Types.ObjectId(userId),
+      senderId: { $ne: new Types.ObjectId(userId) },
+    }).sort({ createdAt: -1 })
       .populate({ path: 'postId', match: { isActive: true }, populate: { path: 'userId', select: 'username profileImage firstName lastName' } })
       .populate({ path: 'senderId', select: 'username profileImage firstName lastName' })
       .exec();
